@@ -362,7 +362,7 @@ function renderLogin(){
   const esq=$('#esq');if(esq)esq.onclick=()=>{const k=(EST.criancas||[]).find(x=>x.id===SEL);$('#esqwa').href='https://wa.me/5542998392197?text='+encodeURIComponent('Oi Jonas! Esqueci o meu PIN do Destaques do Ano.'+(k?' Meu nome é '+k.nome+'.':''));$('#esqbox').classList.toggle('hide')};
 }
 let CADN='',CADU='';
-const UNIDADES=['Everest','Coala','Panda','Pantera','Gaviões','Raptors','Trovão'];
+const UNIDADES=['Everest','Coala','Panda','Pantera','Gaviões','Raptors','Trovão','Diretoria'];
 async function cadastrar(){
   const nome=$('#cn').value.trim(),p1=$('#cp').value.trim(),p2=$('#cp2').value.trim();
   if(DEV.get()){toast('Este aparelho já tem um cadastro.',1);return}
