@@ -548,7 +548,7 @@ async function favoritos(cid,at){
   const L=(r.ativo&&r.cats&&r.cats[cid])||[];
   if(!L.length){f.remove();return}
   const max=Math.max(...L.map(x=>x.votos));const med=['🥇','🥈','🥉','4º','5º'];
-  $('#favl').outerHTML=`<div class="favl">${L.map((x,i)=>`<div class="favr"><span class="favp">${med[i]}</span><span class="favn">${esc(x.nome)}</span><b>${x.votos} voto${x.votos===1?'':'s'}</b><div class="bar"><i style="width:${Math.max(6,Math.round(x.votos*100/max))}%"></i></div></div>`).join('')}<small class="mut" style="display:block;margin-top:8px">A votação continua! O resultado final só sai na festa. 🎉</small></div>`;
+  $('#favl').outerHTML=`<div class="favl">${L.map((x,i)=>`<div class="favr"><span class="favp">${med[i]||(i+1)+'º'}</span><span class="favn">${esc(x.nome)}</span><b>${x.votos} voto${x.votos===1?'':'s'}</b><div class="bar"><i style="width:${Math.max(6,Math.round(x.votos*100/max))}%"></i></div></div>`).join('')}<small class="mut" style="display:block;margin-top:8px">A votação continua! O resultado final só sai na festa. 🎉</small></div>`;
 }
 function renderDone(){
   const cats=EST.categorias;const feitos=cats.filter(c=>(ME.votos[c.id]||[]).length).length;
