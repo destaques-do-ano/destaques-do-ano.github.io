@@ -395,7 +395,7 @@ function renderVote(i){
     <p class="mut" style="margin:6px 0 0">${esc(c.descricao)}</p>
     ${vagas>1?`<div class="pick">Escolha até <b>${vagas}</b> nomes &nbsp;·&nbsp; <b>${mine.length}/${vagas}</b> escolhidos</div>`:''}
     <div class="chips">${mine.map((n,i)=>`<span class="chip">${esc(n)}${EST.aberta?`<button data-x="${i}" aria-label="Tirar ${esc(n)}">✕</button>`:''}</span>`).join('')||'<span class="mut">Ninguém escolhido ainda.</span>'}</div>
-    ${EST.aberta&&(vagas===1||mine.length<vagas)?`<div class="typer"><input id="nm" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="send" placeholder="Digite o nome de quem você escolhe"><button class="btn" id="add">${vagas===1&&mine.length?'Trocar':'Votar'}</button></div><div id="sug" class="sug"></div>`:''}
+    ${(c.opcoes||[]).length?`<div class="namelist" id="opl" style="margin-top:12px">${c.opcoes.filter(n=>chv(n)!==chv(ME.nome)).map(n=>`<button class="namebtn ${mine.some(x=>chv(x)===chv(n))?'sel':''}" data-o="${esc(n)}" ${EST.aberta?'':'disabled'}>${esc(n)}</button>`).join('')}</div><small class="mut">Toque para escolher. Toque de novo para tirar.</small>`:EST.aberta&&(vagas===1||mine.length<vagas)?`<div class="typer"><input id="nm" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="send" placeholder="Digite o nome de quem você escolhe"><button class="btn" id="add">${vagas===1&&mine.length?'Trocar':'Votar'}</button></div><div id="sug" class="sug"></div>`:''}
   </section>
   ${EST.ranking!==false&&mine.length?`<section class="card fav" id="fav"><h3 style="margin:0 0 8px">🔥 Favoritos do momento</h3><div id="favl" class="mut">Carregando…</div></section>`:''}
   <div class="nav">
@@ -413,6 +413,12 @@ function renderVote(i){
       sfxPop();rpc('estado').then(e=>{EST=e}).catch(()=>{});renderVote(IDX)}
     catch(err){toast(err.message,1)}
   };
+  const opl=$('#opl');
+  if(opl)opl.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||!EST.aberta)return;const n=b.dataset.o;const tem=mine.some(x=>chv(x)===chv(n));
+    if(tem)return salvar(mine.filter(x=>chv(x)!==chv(n)));
+    if(vagas===1)return salvar([n]);
+    if(mine.length>=vagas){toast('Você já escolheu '+vagas+'. Toque em um escolhido para tirar.',1);return}
+    salvar(mine.concat(n))};
   const campo=$('#nm');
   if(campo){
     const own=chv(ME.nome);
@@ -545,11 +551,12 @@ function tEdit(){
   <div class="row"><div class="grow"><label class="f" style="margin-top:0">Ordem na votação</label><input id="or" type="number" value="${E.ordem}" min="0"></div>
   <div class="grow"><label class="f" style="margin-top:0">Quantos vencedores?</label><input id="vg" type="number" value="${E.vagas||1}" min="1" max="10"></div></div>
   <small>Com 3 vencedores, cada criança escolhe até 3 nomes e o palco revela o pódio (3º, 2º e 1º).</small>
-  <small>As crianças digitam o nome de quem escolhem em cada destaque.</small>
+  <div><label class="f" style="margin-top:0">Lista de nomes para escolher (um por linha)</label><textarea id="op" placeholder="Deixe vazio para as crianças digitarem o nome.&#10;Ex.:&#10;Ana (Everest)&#10;Pedro (Raptors)">${esc((E.opcoes||[]).join('\n'))}</textarea></div>
+  <small>Com lista, as crianças só tocam nos nomes. Sem lista, elas digitam o nome de quem escolhem.</small>
   <div class="row"><button class="btn grow" id="sv">Salvar</button><button class="btn ghost grow" id="cn">Cancelar</button>${E.id?'<button class="btn red sm" id="rm">Apagar</button>':''}</div></div>`;
   $('#cn').onclick=()=>{EDIT=null;adminRender()};
   $('#sv').onclick=async()=>{const t=$('#ti').value.trim();if(!t){toast('Dê um nome ao destaque',1);return}
-    try{await act('adm_salvar_categoria',{p_id:E.id,p_emoji:$('#em').value.trim()||'⭐',p_titulo:t,p_desc:$('#de').value.trim(),p_cands:null,p_ordem:parseInt($('#or').value)||0,p_vagas:Math.max(1,Math.min(parseInt($('#vg').value)||1,10))},'Salvo!');EDIT=null;adminRender()}catch(e){}};
+    try{const ops=$('#op').value.split('\n').map(s=>s.trim()).filter(Boolean);const r=await act('adm_salvar_categoria',{p_id:E.id,p_emoji:$('#em').value.trim()||'⭐',p_titulo:t,p_desc:$('#de').value.trim(),p_cands:null,p_ordem:parseInt($('#or').value)||0,p_vagas:Math.max(1,Math.min(parseInt($('#vg').value)||1,10))},null);await act('adm_opcoes',{p_cat:(r&&r.id)||E.id,p_nomes:ops},'Salvo!');EDIT=null;adminRender()}catch(e){}};
   const rm=$('#rm');if(rm){let s=0;rm.onclick=()=>{if(!s){s=1;rm.textContent='Tem certeza?';setTimeout(()=>{s=0;rm.textContent='Apagar'},3000);return}act('adm_del_categoria',{p_id:E.id},'Apagado').then(()=>{EDIT=null;adminRender()})}}
 }
 
