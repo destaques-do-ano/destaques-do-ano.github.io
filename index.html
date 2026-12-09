@@ -189,6 +189,8 @@ const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return mem[k]||nu
 const DEV={get(){try{return JSON.parse(localStorage.getItem('votacaoAparelho')||'null')}catch(e){return mem.dev||null}},set(v){try{localStorage.setItem('votacaoAparelho',JSON.stringify(v))}catch(e){mem.dev=v}},del(){try{localStorage.removeItem('votacaoAparelho')}catch(e){delete mem.dev}}};
 function toast(t,err){const e=$('#toast');e.textContent=t;e.className='on'+(err?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2600)}
 const CFG=window.VOTACAO||{};
+/* nomes: só letras e espaços (sem números, pontos ou símbolos) */
+document.addEventListener('input',e=>{const t=e.target;if(!t||(t.id!=='cn'&&t.id!=='nm'))return;const v=t.value,c=v.replace(/[^\p{L}\p{M} ]/gu,'').replace(/ {2,}/g,' ');if(c!==v){t.value=c;toast('No nome, use só letras (sem números, pontos ou símbolos)',1)}},true);
 const DEMO=!(CFG.URL&&CFG.KEY);
 
 /* destaques sugeridos (os mesmos do SQL) */
@@ -209,7 +211,7 @@ async function rpc(fn,args){
 /* ---- modo demonstração (sem servidor): guarda tudo neste navegador ---- */
 const DK='votacaoDemo9';let DS=null;
 function chv(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/-/g,' ').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim()}
-const limpa=s=>String(s||'').replace(/[^\p{L}\p{M}\s.'-]/gu,'').replace(/\s+/g,' ').trim();
+const limpa=s=>String(s||'').replace(/[^\p{L}\p{M}\s]/gu,'').replace(/\s+/g,' ').trim();
 const bonito=v=>v.toLowerCase().replace(/(^|[^\p{L}\p{N}])(\p{L})/gu,(m,p,l)=>p+l.toUpperCase());
 const uid=()=>'k'+Math.random().toString(36).slice(2,10);
 function dseed(){
@@ -242,7 +244,7 @@ function demo2(fn,a){
     case 'estado':return {titulo:S.titulo,aberta:S.aberta,cadastro:S.cadastro!==false,ranking:S.ranking!==false,criancas:S.criancas.map(k=>({id:k.id,nome:k.nome})).sort((x,y)=>x.nome.localeCompare(y.nome)),nomes:S.nomes.filter(n=>S.criancas.some(k=>chv(k.nome)===n.chave)||stat(n.id).e>=2).map(n=>({n:n.nome,v:stat(n.id).v})).sort((x,y)=>y.v-x.v||x.n.localeCompare(y.n)).slice(0,400),categorias:cats().map(c=>({id:c.id,ordem:c.ordem,emoji:c.emoji,titulo:c.titulo,descricao:c.descricao,vagas:c.vagas||1}))};
     case 'entrar':{const k=chkKid();const v={};S.categorias.forEach(c=>{const x=vv(k.id,c.id);if(x.length)v[c.id]=x.map(i=>nm(i).nome)});return {ok:true,nome:k.nome,votos:v}}
     case 'votar':{const k=chkKid();if(!S.aberta)throw new Error('A votação não está aberta');const c=S.categorias.find(x=>x.id===a.p_cat);if(!c)throw new Error('Esse destaque não existe');const own=chv(k.nome);const L=[];(a.p_nomes||[]).forEach(raw=>{const v=limpa(raw);if(!v)return;const ch=chv(v);if(v.length<2||v.length>40||ch.length<2)throw new Error('Escreva o nome da pessoa (2 a 40 letras).');if(ch===own)throw new Error('Não vale votar em você mesmo');if(!L.some(x=>x.ch===ch))L.push({v,ch})});const vg=c.vagas||1;if(L.length>vg)throw new Error('Você pode escolher no máximo '+vg+' nome(s) nesse destaque');const ids=L.map(x=>{let n=S.nomes.find(y=>y.chave===x.ch);if(!n&&S.apelidos[x.ch])n=nm(S.apelidos[x.ch]);if(!n){n={id:uid(),nome:bonito(x.v),chave:x.ch};S.nomes.push(n)}return n.id});if(ids.length)S.votos[k.id+'|'+c.id]=ids;else delete S.votos[k.id+'|'+c.id];dsave();return {ok:true,nomes:ids.map(i=>nm(i).nome)}}
-    case 'cadastrar':{if(S.cadastro===false)throw new Error('O cadastro está fechado. Fale com o diretor.');const nome=String(a.p_nome||'').trim().replace(/\s+/g,' ');if(nome.length<2||nome.length>40)throw new Error('Escreva o seu nome (2 a 40 letras).');if(!/^[0-9]{4,6}$/.test(a.p_pin||''))throw new Error('O PIN precisa ter de 4 a 6 números.');if(chv(nome).length<2)throw new Error('Escreva o seu nome (2 a 40 letras).');if(S.criancas.some(k=>chv(k.nome)===chv(nome)))throw new Error('Esse nome já está cadastrado. Se é você, volte e toque no seu nome. Se é outra pessoa com o mesmo nome, escreva também a inicial do sobrenome (ex.: Ana S.).');if(S.criancas.some(k=>k.pin===a.p_pin))throw new Error('Esse PIN já está sendo usado por outra pessoa. Escolha outro.');const k={id:uid(),nome,pin:a.p_pin};S.criancas.push(k);addNome(nome);dsave();return {ok:true,id:k.id}}
+    case 'cadastrar':{if(S.cadastro===false)throw new Error('O cadastro está fechado. Fale com o diretor.');const nome=String(a.p_nome||'').trim().replace(/\s+/g,' ');if(nome.length<2||nome.length>40)throw new Error('Escreva o seu nome (2 a 40 letras).');if(!/^[0-9]{4,6}$/.test(a.p_pin||''))throw new Error('O PIN precisa ter de 4 a 6 números.');if(chv(nome).length<2)throw new Error('Escreva o seu nome (2 a 40 letras).');if(S.criancas.some(k=>chv(k.nome)===chv(nome)))throw new Error('Esse nome já está cadastrado. Se é você, volte e toque no seu nome. Se é outra pessoa com o mesmo nome, escreva também a inicial do sobrenome (ex.: Ana Silva).');if(S.criancas.some(k=>k.pin===a.p_pin))throw new Error('Esse PIN já está sendo usado por outra pessoa. Escolha outro.');const k={id:uid(),nome,pin:a.p_pin};S.criancas.push(k);addNome(nome);dsave();return {ok:true,id:k.id}}
     case 'adm_renomear':{chkAdm();const k=kid(a.p_id);const n=String(a.p_nome||'').trim().replace(/\s+/g,' ');if(n.length<2)throw new Error('Escreva um nome');if(k){const velho=chv(k.nome);k.nome=n;const r=S.nomes.find(x=>x.chave===velho);if(r&&!S.nomes.some(x=>x.chave===chv(n)&&x!==r)){r.nome=n;r.chave=chv(n)}}dsave();return {ok:true}}
     case 'adm_estado':chkAdm();return {titulo:S.titulo,aberta:S.aberta,cadastro:S.cadastro!==false,ranking:S.ranking!==false,criancas:S.criancas.slice().sort((x,y)=>x.nome.localeCompare(y.nome)).map(k=>({id:k.id,nome:k.nome,pin:k.pin,votou:S.categorias.filter(c=>vv(k.id,c.id).length).length})),categorias:cats().map(c=>({id:c.id,ordem:c.ordem,emoji:c.emoji,titulo:c.titulo,descricao:c.descricao,vagas:c.vagas||1,votos:S.criancas.filter(k=>vv(k.id,c.id).length).length}))};
     case 'adm_config':chkAdm();if(a.p_aberta!=null)S.aberta=a.p_aberta;if(a.p_cadastro!=null)S.cadastro=a.p_cadastro;if(a.p_ranking!=null)S.ranking=a.p_ranking;if(a.p_titulo&&a.p_titulo.trim())S.titulo=a.p_titulo.trim();dsave();return {ok:true};
@@ -323,7 +325,7 @@ function renderLogin(){
     app.innerHTML=hero+`<div class="peekwrap"><div class="card">
       <h3 style="margin:0">Criar meu cadastro</h3><small>Só precisa fazer isso uma vez.</small>
       <label class="f" for="cn">1. Seu nome</label>
-      <input id="cn" type="text" maxlength="40" placeholder="Nome (e inicial do sobrenome)" autocomplete="off" value="${esc(CADN||'')}">
+      <input id="cn" type="text" maxlength="40" placeholder="Nome e sobrenome (só letras)" autocomplete="off" value="${esc(CADN||'')}">
       <label class="f" for="cp">2. Invente um PIN (4 a 6 números)</label>
       <input id="cp" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
       <label class="f" for="cp2">3. Repita o PIN</label>
