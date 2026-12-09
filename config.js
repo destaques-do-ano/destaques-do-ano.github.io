@@ -1,1 +1,1 @@
-window.VOTACAO = { URL: 'https://seapfulpissjbbftoorj.supabase.co', KEY: 'COLE_AQUI_A_CHAVE_PUBLICA' };
+window.VOTACAO = { URL: 'https://seapfulpissjbbftoorj.supabase.co', KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlYXBmdWxwaXNzamJiZnRvb3JqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzYxNTgsImV4cCI6MjExMjQxMjE1OH0.peRlcdtP02UsGrYAnRaL2jI-KGsEu8SanKR7H7Yh_68' };
