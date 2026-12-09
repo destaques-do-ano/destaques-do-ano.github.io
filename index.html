@@ -326,15 +326,17 @@ function renderLogin(){
       <h3 style="margin:0">Criar meu cadastro</h3><small>Só precisa fazer isso uma vez.</small>
       <label class="f" for="cn">1. Seu nome</label>
       <input id="cn" type="text" maxlength="40" placeholder="Nome e sobrenome (só letras)" autocomplete="off" value="${esc(CADN||'')}">
-      <label class="f" for="cp">2. Invente um PIN (4 a 6 números)</label>
+      <label class="f" for="cu">2. Sua unidade</label>
+      <select id="cu"><option value="">Escolha a sua unidade…</option>${UNIDADES.map(u=>`<option value="${u}" ${CADU===u?'selected':''}>${u}</option>`).join('')}</select>
+      <label class="f" for="cp">3. Invente um PIN (4 a 6 números)</label>
       <input id="cp" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
-      <label class="f" for="cp2">3. Repita o PIN</label>
+      <label class="f" for="cp2">4. Repita o PIN</label>
       <input id="cp2" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
       <small>⚠️ Guarde o seu PIN e não conte para ninguém: é ele que protege o seu voto.</small>
       <button class="btn big" id="cgo" style="margin-top:14px">CRIAR E ENTRAR</button>
       <button class="btn ghost" id="cvolta" style="margin-top:8px;width:100%">← Já tenho cadastro</button>
     </div></div>`;
-    $('#cn').oninput=e=>{CADN=e.target.value};
+    $('#cn').oninput=e=>{CADN=e.target.value};$('#cu').onchange=e=>{CADU=e.target.value};
     $('#cvolta').onclick=()=>{CAD=false;renderLogin()};
     $('#cgo').onclick=cadastrar;$('#cp2').onkeydown=e=>{if(e.key==='Enter')cadastrar()};
     return;
@@ -348,6 +350,8 @@ function renderLogin(){
       <label class="f" for="pin">2. Digite o seu PIN</label>
       <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
       <button class="btn big" id="go" style="margin-top:14px" ${EST.aberta?'':'disabled'}>ENTRAR E VOTAR</button>
+      <button class="btn ghost" id="esq" style="margin-top:8px;width:100%">🤔 Esqueceu o PIN?</button>
+      <div id="esqbox" class="hide" style="margin-top:10px;padding:12px;border:1px solid #f7c94866;border-radius:14px;text-align:center"><div style="margin-bottom:10px">Sem problema! Mande uma mensagem para o <b>Jonas</b> que ele cria um PIN novo para você.</div><a class="btn" id="esqwa" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:100%" href="#">💬 Falar com o Jonas no WhatsApp</a></div>
     </div>
     ${EST.cadastro?(DEV.get()?`<div class="center" style="margin-top:18px;padding-top:14px;border-top:1px solid #f7c94833"><div class="mut">Este aparelho já tem um cadastro: <b>${esc(DEV.get().nome)}</b>.<br>Procure o seu nome na lista e digite o seu PIN.</div></div>`:`<div class="center" style="margin-top:18px;padding-top:14px;border-top:1px solid #f7c94833"><div class="mut" style="margin-bottom:8px">Não achou o seu nome?</div><button class="btn ghost" id="cnovo">✨ Primeira vez aqui? Criar meu cadastro</button></div>`):''}
   </div></div>`;
@@ -355,16 +359,19 @@ function renderLogin(){
   $('#nl').onclick=e=>{const b=e.target.closest('[data-kid]');if(!b)return;SEL=b.dataset.kid;renderLogin();setTimeout(()=>$('#pin')&&$('#pin').focus(),30)};
   const go=$('#go');if(go){go.onclick=login;$('#pin').onkeydown=e=>{if(e.key==='Enter')login()}}
   const cn=$('#cnovo');if(cn)cn.onclick=()=>{CAD=true;renderLogin()};
+  const esq=$('#esq');if(esq)esq.onclick=()=>{const k=(EST.criancas||[]).find(x=>x.id===SEL);$('#esqwa').href='https://wa.me/5542998392197?text='+encodeURIComponent('Oi Jonas! Esqueci o meu PIN do Destaques do Ano.'+(k?' Meu nome é '+k.nome+'.':''));$('#esqbox').classList.toggle('hide')};
 }
-let CADN='';
+let CADN='',CADU='';
+const UNIDADES=['Everest','Coala','Panda','Pantera','Gaviões','Raptors','Trovão'];
 async function cadastrar(){
   const nome=$('#cn').value.trim(),p1=$('#cp').value.trim(),p2=$('#cp2').value.trim();
   if(DEV.get()){toast('Este aparelho já tem um cadastro.',1);return}
   if(nome.length<2){toast('Escreva o seu nome',1);return}
+  const unidade=$('#cu').value;if(!unidade){toast('Escolha a sua unidade',1);return}
   if(!/^[0-9]{4,6}$/.test(p1)){toast('O PIN precisa ter de 4 a 6 números',1);return}
   if(p1!==p2){toast('Os dois PINs não são iguais',1);$('#cp2').value='';return}
-  try{const r=await rpc('cadastrar',{p_nome:nome,p_pin:p1});EST=await rpc('estado');const e=await rpc('entrar',{p_kid:r.id,p_pin:p1});
-    DEV.set({id:r.id,nome});ME={kid:r.id,pin:p1,nome:nome,votos:e.votos};ss.set('me',JSON.stringify({kid:r.id,pin:p1,nome:nome}));CAD=false;CADN='';IDX=0;toast('Cadastro feito! Boa votação 🎉');renderVote(0)}
+  try{const r=await rpc('cadastrar',{p_nome:nome,p_pin:p1,p_unidade:unidade});EST=await rpc('estado');const e=await rpc('entrar',{p_kid:r.id,p_pin:p1});const nm=e.nome||(nome+' ('+unidade+')');
+    DEV.set({id:r.id,nome:nm});ME={kid:r.id,pin:p1,nome:nm,votos:e.votos};ss.set('me',JSON.stringify({kid:r.id,pin:p1,nome:nm}));CAD=false;CADN='';CADU='';IDX=0;toast('Cadastro feito! Boa votação 🎉');renderVote(0)}
   catch(e){toast(e.message,1);if(/PIN/.test(e.message)){$('#cp').value='';$('#cp2').value='';$('#cp').focus()}}
 }
 async function login(){
@@ -509,10 +516,10 @@ function tCriancas(){
   <div class="card"><h3>Adicionar crianças</h3><small>Não precisa! As crianças se cadastram sozinhas pelo link. Use isto só se quiser adicionar alguém na mão (ganha um PIN de 4 números).</small>
   <textarea id="nomes" placeholder="Maria&#10;João&#10;Pedro"></textarea><button class="btn big" id="add" style="margin-top:10px">Adicionar</button></div>
   <div class="card"><div class="row"><h3 class="grow">${AD.criancas.length} crianças</h3><button class="btn sm" id="cpall">Copiar nomes e PINs</button></div>
-  <table class="tbl">${AD.criancas.map(k=>`<tr><td>${REN===k.id?`<input id="rn" type="text" value="${esc(k.nome)}" maxlength="40" style="min-height:36px"> <button class="btn sm" data-rok="${k.id}">✔</button>`:esc(k.nome)}<br><small>${k.votou}/${AD.categorias.length} votos</small></td><td><span class="pinchip">${esc(k.pin)}</span></td>
+  <table class="tbl">${AD.criancas.map(k=>`<tr><td>${REN===k.id?`<input id="rn" type="text" value="${esc(k.nome)}" maxlength="40" style="min-height:36px"> <button class="btn sm" data-rok="${k.id}">✔</button>`:esc(k.nome)+(k.unidade?' <small>· '+esc(k.unidade)+'</small>':'')}<br><small>${k.votou}/${AD.categorias.length} votos</small></td><td><span class="pinchip">${esc(k.pin)}</span></td>
   <td style="text-align:right;white-space:nowrap"><a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg(k))}" title="Enviar pelo WhatsApp" style="text-decoration:none;display:inline-flex;align-items:center">💬</a> <button class="btn sm ghost" data-ren="${k.id}" title="Corrigir o nome">✏️</button> <button class="btn sm ghost" data-np="${k.id}" title="Novo PIN">🔄</button> <button class="btn sm ghost" data-del="${k.id}" title="Apagar">🗑️</button></td></tr>`).join('')||'<tr><td class="mut">Ninguém ainda.</td></tr>'}</table></div></div>`;
   $('#add').onclick=()=>{const l=$('#nomes').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!l.length){toast('Escreva pelo menos um nome',1);return}act('adm_add_criancas',{p_nomes:l},l.length+' adicionadas').then(adminRender)};
-  $('#cpall').onclick=()=>copiar(AD.criancas.map(k=>k.nome+' - PIN '+k.pin).join('\n'));
+  $('#cpall').onclick=()=>copiar(AD.criancas.map(k=>k.nome+(k.unidade?' ('+k.unidade+')':'')+' - PIN '+k.pin).join('\n'));
   $('#tabc').onclick=e=>{const np=e.target.closest('[data-np]'),dl=e.target.closest('[data-del]'),rn=e.target.closest('[data-ren]'),rk=e.target.closest('[data-rok]');
     if(rn){REN=rn.dataset.ren;tCriancas();const i=$('#rn');if(i){i.focus();i.select()}return}
     if(rk){const v=$('#rn').value;REN=null;act('adm_renomear',{p_id:rk.dataset.rok,p_nome:v},'Nome corrigido').then(adminRender);return}
