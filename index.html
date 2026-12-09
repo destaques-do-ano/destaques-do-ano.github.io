@@ -349,7 +349,7 @@ function renderLogin(){
     <div id="pinbox" class="${SEL?'':'hide'}">
       <label class="f" for="pin">2. Digite o seu PIN</label>
       <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
-      <button class="btn big" id="go" style="margin-top:14px" ${EST.aberta?'':'disabled'}>ENTRAR E VOTAR</button>
+      <button class="btn big" id="go" style="margin-top:14px" ${EST.aberta?'':'disabled'}>${EST.aberta?'ENTRAR E VOTAR':'🔒 A VOTAÇÃO AINDA NÃO ABRIU'}</button>${EST.aberta?'':'<small class="mut" style="display:block;text-align:center;margin-top:6px">Seu cadastro está feito! Volte quando o diretor abrir a votação.</small>'}
       <button class="btn ghost" id="esq" style="margin-top:8px;width:100%">🤔 Esqueceu o PIN?</button>
       <div id="esqbox" class="hide" style="margin-top:10px;padding:12px;border:1px solid #f7c94866;border-radius:14px;text-align:center"><div style="margin-bottom:10px">Sem problema! Mande uma mensagem para o <b>Jonas</b> que ele cria um PIN novo para você.</div><a class="btn" id="esqwa" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:100%" href="#">💬 Falar com o Jonas no WhatsApp</a></div>
     </div>
