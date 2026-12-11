@@ -17,6 +17,10 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit}
 [hidden]{display:none!important}
+body.sotel .palco,body:fullscreen .palco{min-height:100dvh}
+body.sotel{overflow:hidden}
+#fsfloat{position:fixed;right:14px;bottom:14px;z-index:60;border:1px solid #f7c94860;background:#000a;color:#ffe58a;border-radius:999px;padding:10px 16px;font:600 15px Jost,sans-serif;cursor:pointer;opacity:.85;transition:opacity .4s}
+#fsfloat.some{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="config.js"></script>
@@ -220,7 +224,7 @@ const UICO={Everest:'🏔️',Coala:'🐨',Panda:'🐼',Pantera:'🐆','Gaviões
 const un=k=>(UICO[k]||'')+' '+k;
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const MODO=location.hash==='#cel'?'cel':'adm';
+const MODO=location.hash==='#cel'?'cel':'adm';const SOTEL=location.hash==='#telao';
 const NOTA=(t)=>{const n=$('#nota');n.hidden=!t;n.textContent=t||''};
 
 async function rpc(fn,args){
@@ -296,6 +300,13 @@ if(MODO==='cel'){
 /* ================= ADMINISTRADOR: TELÃO + LEILOEIRO ================= */
   const PASS=ss.get('adm');
   if(window.top!==window)$('#nova').hidden=false;
+  $('#nova').href='leilao.html#telao';$('#nova').textContent='📺 Telão em outra janela';
+  if(SOTEL){document.body.classList.add('sotel');document.querySelector('nav.top').hidden=true;
+    const fb=document.createElement('button');fb.id='fsfloat';fb.type='button';fb.textContent='⛶ Clique em qualquer lugar para tela cheia';document.body.appendChild(fb);
+    const cheia=()=>{const el=document.documentElement;try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const p=f.call(el);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+    fb.onclick=cheia;document.addEventListener('click',()=>{if(!document.fullscreenElement)cheia()});
+    let tm;const mostra=()=>{fb.classList.remove('some');clearTimeout(tm);tm=setTimeout(()=>fb.classList.add('some'),3000)};addEventListener('mousemove',mostra);mostra();
+    document.addEventListener('fullscreenchange',()=>{fb.hidden=!!document.fullscreenElement})}
   let S={itens:[],vendas:[],cur:null,lance:0,quem:null,nid:1,hist:[]},PTS={},SENHA=null,VER=-1,VERSAL=false;
   let VIEW='telao',vendendo=false,ULTANIM=null,primeira=true,salvando=false,pend=false,mudou=0;
   const gasto=k=>S.vendas.filter(v=>v.k===k).reduce((a,v)=>a+v.v,0);
@@ -330,7 +341,7 @@ if(MODO==='cel'){
   document.querySelectorAll('.tab[data-v]').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;document.querySelectorAll('.tab[data-v]').forEach(x=>x.setAttribute('aria-selected',x===b));
     ['telao','painel'].forEach(v=>$('#v-'+v).hidden=v!==VIEW);$('#v-cel').hidden=true;tudo()});
   $('#v-cel').hidden=true;
-  $('#fsb').onclick=()=>{if(VIEW!=='telao')irTelao();const el=document.documentElement;try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const p=f.call(el);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+  $('#fsb').onclick=()=>{if(window.top!==window){window.open('leilao.html#telao','telao');return}if(VIEW!=='telao')irTelao();const el=document.documentElement;try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const p=f.call(el);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
   document.addEventListener('fullscreenchange',()=>{document.querySelector('nav.top').hidden=!!document.fullscreenElement});
 
   /* telão */
