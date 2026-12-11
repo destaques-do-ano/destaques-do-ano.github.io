@@ -42,7 +42,7 @@ body.sotel{overflow:hidden}
 </nav>
 
 <style>
-.palco{position:relative;min-height:calc(100dvh - 110px);overflow:hidden;background:radial-gradient(ellipse 55% 60% at 50% 42%,#2d1c0a,#0b0709 80%);display:flex;align-items:center;justify-content:center;text-align:center}
+.palco{position:relative;min-height:var(--ph,calc(100dvh - 110px));overflow:hidden;background:radial-gradient(ellipse 55% 60% at 50% 42%,#2d1c0a,#0b0709 80%);display:flex;align-items:center;justify-content:center;text-align:center}
 .palco .cv{position:absolute;top:0;bottom:0;width:13%;background:url(arte/cortina.jpg) center/cover,#5a0a14;box-shadow:inset 0 0 50px #000c;z-index:2}
 .palco .cv.l{left:0}.palco .cv.r{right:0;transform:scaleX(-1)}
 .palco .bam{position:absolute;top:-2px;left:0;right:0;height:clamp(54px,11vw,110px);background:url(arte/bambolim.png) center top/100% 100% no-repeat;z-index:3}
@@ -299,7 +299,7 @@ if(MODO==='cel'){
 }else{
 /* ================= ADMINISTRADOR: TELÃO + LEILOEIRO ================= */
   const PASS=ss.get('adm');
-  if(window.top!==window)$('#nova').hidden=false;
+  if(window.top!==window){$('#nova').hidden=false;const fix=()=>{try{document.documentElement.style.setProperty('--ph',Math.max(420,parent.innerHeight-200)+'px')}catch(e){}};fix();try{parent.addEventListener('resize',fix)}catch(e){}}
   $('#nova').href='leilao.html#telao';$('#nova').textContent='📺 Telão em outra janela';
   if(SOTEL){document.body.classList.add('sotel');document.querySelector('nav.top').hidden=true;
     const fb=document.createElement('button');fb.id='fsfloat';fb.type='button';fb.textContent='⛶ Clique em qualquer lugar para tela cheia';document.body.appendChild(fb);

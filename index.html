@@ -126,6 +126,7 @@ body.fundoimg #cenario,body.fundoimg .stage .pel,body.fundoimg .stage .aud,body.
 canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 /* admin */
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+body.adm .tabs{position:sticky;top:0;z-index:30;margin-inline:-8px;padding:8px;border-radius:0 0 14px 14px;background:#0b0709e8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .tab{appearance:none;font:inherit;font-weight:500;letter-spacing:.04em;color:#fff;cursor:pointer;border:1px solid #f7c94833;background:transparent;border-radius:10px;padding:.45em .9em;min-height:44px}
 .tab.on{background:linear-gradient(#f9e08f,#d6a82c);color:#241600;border-color:#ffe9a3;font-weight:600}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -696,7 +697,9 @@ function nomesDesenha(){
 }
 
 /* ---- Palco: revelar os vencedores, um por vez ---- */
-function tLeilao(){$('#tabc').innerHTML=`<iframe src="leilao.html#adm" title="Leilão dos Macakitos" allow="fullscreen" allowfullscreen style="display:block;width:100%;height:calc(100dvh - 210px);min-height:560px;border:1px solid var(--line,#f7c94840);border-radius:14px;background:#0b0709"></iframe><p class="center" style="margin-top:10px"><a class="btn" href="leilao.html#telao" target="telao" style="text-decoration:none;display:inline-block">📺 Abrir o telão em tela inteira</a></p><p class="center mut" style="margin-top:6px"><small>No notebook ligado ao projetor: toque no botão acima, arraste a janela para o projetor e clique em ⛶ Tela cheia (ou aperte F11). Os lances feitos no Leiloeiro, em qualquer aparelho, aparecem no telão em 1 segundo.</small></p>`}
+function encaixa(f){const T=setInterval(()=>{if(!document.body.contains(f)){clearInterval(T);return}try{const d=f.contentDocument;if(d&&d.body){const h=d.body.scrollHeight;if(h>50&&Math.abs(h-f.offsetHeight)>4)f.style.height=h+'px'}}catch(e){}},300)}
+function tLeilao(){$('#tabc').innerHTML=`<p class="center" style="margin:0 0 10px"><a class="btn" href="leilao.html#telao" target="telao" style="text-decoration:none;display:inline-block">📺 Abrir o telão em tela inteira</a></p><iframe id="ifr" src="leilao.html#adm" title="Leilão dos Macakitos" scrolling="no" allow="fullscreen" allowfullscreen style="display:block;width:100%;height:700px;border:1px solid var(--line,#f7c94840);border-radius:14px;background:#0b0709;overflow:hidden"></iframe><p class="center mut" style="margin-top:6px"><small>No notebook ligado ao projetor: toque em 📺 Abrir o telão em tela inteira, arraste a janela para o projetor e clique nela. Os lances feitos no Leiloeiro, em qualquer aparelho, aparecem no telão em 1 segundo.</small></p>`;encaixa($('#ifr'))}
+function tRoteiro(){$('#tabc').innerHTML=`<iframe id="ifr" src="roteiro.html" title="Roteiro da noite" scrolling="no" style="display:block;width:100%;height:900px;border:1px solid var(--line,#f7c94840);border-radius:14px;background:#0b0709;overflow:hidden"></iframe>`;encaixa($('#ifr'))}
 let VENC=false;
 function tConf(){
   const CONS=[['Everest','Emanuelly'],['Pantera','Ingrid'],['Panda','Milena'],['Coala','Helena'],['Trovão','João'],['Raptors','Rhulyan'],['Gaviões','Bryan']];
@@ -721,7 +724,6 @@ function tConf(){
       const g=podio(r,c.vagas||1);out.push(`<div style="padding:10px 0;border-bottom:1px solid #f7c94820"><div><span style="font-size:1.3rem">${ico(c.emoji)}</span> <b>${esc(c.titulo)}</b></div>${g.length?g.map(x=>`<div class="row" style="margin-top:4px"><span>${x.pos===1?'🥇':x.pos===2?'🥈':'🥉'} ${x.nomes.map(esc).join(' <b>e</b> ')}${x.nomes.length>1?' <small class="mut">(empate)</small>':''}</span><small class="mut" style="margin-left:auto">${x.votos} votos</small></div>`).join(''):'<small class="mut">Sem votos ainda.</small>'}</div>`)}
     const v=$('#vlist');if(v&&VENC)v.innerHTML=out.join('')})();
 }
-function tRoteiro(){$('#tabc').innerHTML=`<iframe src="roteiro.html" title="Roteiro da noite" style="display:block;width:100%;height:calc(100dvh - 150px);min-height:560px;border:1px solid var(--line,#f7c94840);border-radius:14px;background:#0b0709"></iframe>`}
 function tPalco(){
   const cats=AD.categorias;
   if(!cats.length){$('#tabc').innerHTML='<div class="card mut">Crie os destaques primeiro.</div>';return}

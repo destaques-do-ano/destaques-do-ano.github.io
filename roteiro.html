@@ -141,7 +141,8 @@ function rv(i){const box=lin.querySelector(`.rv[data-r="${i}"]`);if(!box)return;
   box.querySelector('.rvb').textContent=n<L.length?'🔒 Toque para revelar: '+L[n][0]:'🙈 Esconder de novo'}
 R.forEach((r,i)=>r.rev&&rv(i));
 const dlg=document.getElementById('senha'),inp=document.getElementById('sp'),msg=document.getElementById('sm');let alvo=-1;
-function pedeSenha(i){alvo=i;inp.value='';msg.textContent='';dlg.hidden=false;setTimeout(()=>inp.focus(),50)}
+function pedeSenha(i){alvo=i;inp.value='';msg.textContent='';dlg.hidden=false;
+  if(window.top!==window){try{const fr=window.frameElement.getBoundingClientRect();const c=-fr.top+parent.innerHeight/2;dlg.style.alignItems='flex-start';dlg.querySelector('.sbox').style.marginTop=Math.max(20,c-150)+'px'}catch(e){}}setTimeout(()=>inp.focus(),50)}
 document.getElementById('sok').onclick=async()=>{msg.textContent='Abrindo…';const d=await abre(inp.value.trim());if(d==='adm'){msg.textContent='Entre no administrador do app primeiro.';return}if(d==='net'){msg.textContent='Sem internet. Tente de novo.';return}if(!d){msg.textContent='Senha errada';inp.value='';inp.focus();return}msg.textContent='';D=d;dlg.hidden=true;R.forEach((r,i)=>r.rev&&rv(i));if(alvo>=0){REV[alvo]=1;rv(alvo)}};
 inp.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('sok').click()});
 document.getElementById('sno').onclick=()=>{dlg.hidden=true};
