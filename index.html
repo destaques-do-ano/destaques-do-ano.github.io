@@ -580,14 +580,14 @@ async function act(fn,args,msg){try{const r=await rpc(fn,Object.assign({p_pass:P
 const linkVotar=()=>location.origin+location.pathname;
 
 function adminRender(){
-  const tabs=[['painel','📊 Painel'],['criancas','👧 Crianças'],['nomes','🔤 Nomes'],['cats','🏅 Destaques'],['palco','🎤 Palco'],['leilao','🔨 Leilão'],['roteiro','📋 Roteiro']];
+  const tabs=[['painel','📊 Painel'],['criancas','👧 Crianças'],['nomes','🔤 Nomes'],['cats','🏅 Destaques'],['palco','🎤 Palco'],['leilao','🔨 Leilão'],['roteiro','📋 Roteiro'],['conf','✅ Conferir']];
   app.innerHTML=`${demoBanner()}
   <div class="top"><div class="row" style="gap:10px;flex-wrap:nowrap"><img class="emb sm" src="arte/logo.png" alt="" onerror="this.remove()"><h1 class="gala" style="font-size:1.4rem">Administrador</h1></div><button class="btn ghost sm" id="sairadm">Sair</button></div>
   <div class="tabs">${tabs.map(t=>`<button class="tab ${TAB===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
   <div id="tabc"></div>`;
   $('#sairadm').onclick=()=>{ss.del('adm');AD=null;history.replaceState(null,'',location.pathname);location.reload()};
   app.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){TAB=b.dataset.t;EDIT=null;adminRender()}};
-  ({painel:tPainel,criancas:tCriancas,nomes:tNomes,cats:tCats,palco:tPalco,leilao:tLeilao,roteiro:tRoteiro})[TAB]();
+  ({painel:tPainel,criancas:tCriancas,nomes:tNomes,cats:tCats,palco:tPalco,leilao:tLeilao,roteiro:tRoteiro,conf:tConf})[TAB]();
 }
 
 function tPainel(){
@@ -696,6 +696,24 @@ function nomesDesenha(){
 
 /* ---- Palco: revelar os vencedores, um por vez ---- */
 function tLeilao(){$('#tabc').innerHTML=`<iframe src="leilao.html#adm" title="Leilão dos Macakitos" allow="fullscreen" allowfullscreen style="display:block;width:100%;height:calc(100dvh - 150px);min-height:560px;border:1px solid var(--line,#f7c94840);border-radius:14px;background:#0b0709"></iframe><p class="center mut" style="margin-top:8px"><small>Telão no projetor: abra o Telão e toque em ⛶ Tela cheia (ou ↗ Abrir em outra aba). Os lances feitos em qualquer aparelho com o admin aberto aparecem no telão em 1 segundo.</small></p>`}
+let VENC=false;
+function tConf(){
+  const CONS=[['Everest','Emanuelly'],['Pantera','Ingrid'],['Panda','Milena'],['Coala','Helena'],['Trovão','João'],['Raptors','Rhulyan'],['Gaviões','Bryan']];
+  const ks=AD.criancas||[];const base=n=>chv(String(n).replace(/\s*\([^)]*\)\s*$/,''));
+  const unOf=k=>k.unidade||((String(k.nome).match(/\(([^)]*)\)\s*$/)||[])[1]||'');
+  const linhas=CONS.map(([u,c])=>{const da=ks.filter(k=>chv(unOf(k))===chv(u));const cc=chv(c),c4=cc.slice(0,4);
+    const ach=da.filter(k=>{const f=base(k.nome).split(' ')[0];return f===cc||f.slice(0,4)===c4});
+    return `<div style="padding:10px 0;border-bottom:1px solid #f7c94820"><div class="row"><b>${esc(u)}</b><span class="mut">conselheiro(a): ${esc(c)}</span><span style="margin-left:auto;font-weight:700;color:${ach.length?'var(--green)':'var(--red)'}">${ach.length?'✅ cadastrado(a)':'❌ ainda não'}</span></div>
+      ${ach.length?`<small>Como aparece: ${ach.map(k=>esc(k.nome)).join(', ')}</small><br>`:''}<small class="mut">${da.length} cadastrados nesta unidade${da.length?': '+da.map(k=>esc(base(k.nome)?String(k.nome).replace(/\s*\([^)]*\)\s*$/,''):k.nome)).join(', '):''}</small></div>`}).join('');
+  $('#tabc').innerHTML=`<div class="stack">
+  <div class="card"><h3>👥 Conselheiros cadastrados no app</h3><small class="mut">Confere pelo primeiro nome e pela unidade do cadastro. Se aparecer ❌ mas o nome está na lista da unidade com outra grafia, está tudo certo.</small>${linhas}</div>
+  <div class="card"><h3>🏆 Vencedores de cada destaque</h3><small class="mut">Segredo! Só abra longe das crianças. Os votos continuam contando até você fechar a votação.</small>
+  <div style="margin-top:10px"><button class="btn ${VENC?'ghost':''}" id="venc">${VENC?'🙈 Esconder vencedores':'👁 Mostrar vencedores'}</button></div><div id="vlist" style="margin-top:10px"></div></div></div>`;
+  $('#venc').onclick=()=>{VENC=!VENC;tConf()};
+  if(VENC)(async()=>{const out=[];for(const c of AD.categorias){let r=[];try{r=await rpc('adm_resultado',{p_pass:PASS(),p_cat:c.id})}catch(e){}
+      const g=podio(r,c.vagas||1);out.push(`<div style="padding:10px 0;border-bottom:1px solid #f7c94820"><div><span style="font-size:1.3rem">${ico(c.emoji)}</span> <b>${esc(c.titulo)}</b></div>${g.length?g.map(x=>`<div class="row" style="margin-top:4px"><span>${x.pos===1?'🥇':x.pos===2?'🥈':'🥉'} ${x.nomes.map(esc).join(' <b>e</b> ')}${x.nomes.length>1?' <small class="mut">(empate)</small>':''}</span><small class="mut" style="margin-left:auto">${x.votos} votos</small></div>`).join(''):'<small class="mut">Sem votos ainda.</small>'}</div>`)}
+    const v=$('#vlist');if(v&&VENC)v.innerHTML=out.join('')})();
+}
 function tRoteiro(){$('#tabc').innerHTML=`<iframe src="roteiro.html" title="Roteiro da noite" style="display:block;width:100%;height:calc(100dvh - 150px);min-height:560px;border:1px solid var(--line,#f7c94840);border-radius:14px;background:#0b0709"></iframe>`}
 function tPalco(){
   const cats=AD.categorias;
