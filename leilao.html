@@ -96,10 +96,18 @@ body.sotel{overflow:hidden}
 
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,28px) max(4vw,14px) 60px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"palco" "units" "rap" "dir";gap:16px;align-items:start}
-#c-palco{grid-area:palco}#c-units{grid-area:units}#c-rap{grid-area:rap}#c-dir{grid-area:dir}
-@media(min-width:821px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"palco dir" "units dir" "rap dir"}}
-@media(min-width:1200px){#v-painel.wrap{max-width:none}.grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.7fr) minmax(0,.95fr);grid-template-areas:"palco units dir" "rap units dir"}#kids .ku{grid-template-columns:minmax(0,1fr) 120px auto repeat(4,60px);padding:6px 8px}#kids .ku .ad{display:contents}#kids .ku .ad .btn{min-height:46px}.kids{gap:5px}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0;min-height:60px}
+@media(min-width:821px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1200px){#v-painel.wrap{max-width:none}.grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.7fr) minmax(0,.95fr)}#kids .ku{grid-template-columns:minmax(0,1fr) 120px auto repeat(4,60px);padding:6px 8px}#kids .ku .ad{display:contents}#kids .ku .ad .btn{min-height:46px}.kids{gap:5px}}
+.orgbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.orgbar .btn{min-height:38px;padding:6px 14px;font-size:.9rem}
+.org .col{outline:2px dashed #f7c94855;outline-offset:6px;border-radius:14px;min-height:140px}
+.org .card{position:relative;padding-top:46px}
+.org .card>*:not(.alca){pointer-events:none;opacity:.75}
+.alca{position:absolute;left:0;right:0;top:0;height:38px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(#f7c94833,#f7c94811);border-bottom:1px solid #f7c94855;border-radius:16px 16px 0 0;color:var(--gold);font-weight:700;cursor:grab;touch-action:none;user-select:none}
+.arrastando{position:fixed!important;z-index:100;pointer-events:none;box-shadow:0 20px 60px #000c;transform:rotate(1.5deg);opacity:.95}
+.vaga{border:2px dashed var(--gold);border-radius:16px;background:#f7c94811}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .card h3{margin:0 0 10px;font-family:Cinzel,serif;color:var(--gold);font-size:1.15rem}
@@ -142,8 +150,10 @@ td,th{padding:7px 6px;border-bottom:1px solid #f7c94820;text-align:left}
 td.n,th.n{text-align:right;white-space:nowrap}
 </style>
 <section id="v-painel" class="wrap" hidden aria-label="Painel do leiloeiro">
-  <div class="grid">
-    <div class="card" id="c-palco">
+  <div class="orgbar"><button class="btn ghost" id="b-org" type="button">✋ Organizar tela</button><span id="orgdica" class="mut" hidden>Arraste cada quadro pela barra <b>✥</b> até onde quiser. Fica salvo neste aparelho.</span><button class="btn ghost" id="b-orgpad" type="button" hidden>↺ Voltar ao padrão</button></div>
+  <div class="grid" id="pgrid">
+    <div class="col" data-col="1">
+<div class="card" id="c-palco">
       <h3>🔨 No palco agora</h3>
       <div id="atual"></div>
       <div class="big-v" id="pv">0</div>
@@ -155,12 +165,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       </div>
       <button class="btn or big" id="b-vende" type="button" style="width:100%;margin-top:8px">🔨 Bater o martelo</button>
     </div>
-    <div class="card" id="c-units">
-      <h3>🗣️ Lance de cada unidade</h3>
-      <div class="mut" style="font-size:.85rem">Digite o que a unidade gritou e aperte Enter ou ✔, ou toque em +50/+100/+250/+500 na linha dela. Número maior que o lance atual = lance total. Número menor = "mais tanto".</div>
-      <div class="kids" id="kids"></div>
-    </div>
-    <div class="card" id="c-rap">
+<div class="card" id="c-rap">
       <h3>⚡ Sem escolher unidade</h3>
       <label class="f">Botões rápidos (somam ao lance atual)</label>
       <div class="mais" id="mais"></div>
@@ -169,12 +174,20 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <label class="f" for="lv">Ou digite o lance total</label>
       <input type="number" id="lv" inputmode="numeric" min="0" step="50">
     </div>
-    <div id="c-dir" style="display:grid;gap:16px">
-      <div class="card">
+    </div>
+    <div class="col" data-col="2">
+<div class="card" id="c-units">
+      <h3>🗣️ Lance de cada unidade</h3>
+      <div class="mut" style="font-size:.85rem">Digite o que a unidade gritou e aperte Enter ou ✔, ou toque em +50/+100/+250/+500 na linha dela. Número maior que o lance atual = lance total. Número menor = "mais tanto".</div>
+      <div class="kids" id="kids"></div>
+    </div>
+    </div>
+    <div class="col" data-col="3">
+<div class="card" id="c-ganhou">
         <h3>🏆 Quem ganhou</h3>
         <div id="ganhou"></div>
       </div>
-      <div class="card">
+<div class="card" id="c-itens">
         <h3>📦 Itens do leilão</h3>
         <div class="itens" id="itens"></div>
         <div class="row" style="margin-top:10px">
@@ -184,11 +197,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
           <button class="btn" id="b-add" type="button">+ Adicionar</button>
         </div>
       </div>
-      <div class="card">
+<div class="card" id="c-senha">
         <h3>🔑 Senha do dia para as unidades</h3>
         <div id="sdia"></div>
       </div>
-      <div class="card">
+<div class="card" id="c-saldos">
         <h3>💰 Saldos <button class="btn ghost" id="b-ver" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem;float:right">👁 Mostrar saldos</button></h3>
         <div class="mut" style="font-size:.9rem;margin-bottom:6px">O saldo de cada unidade são os pontos do ano. Fica escondido aqui até você tocar em "Mostrar saldos". O telão nunca mostra saldo.</div>
         <div class="row" style="margin-top:8px"><button class="btn ghost" id="b-desf" type="button">↩️ Desfazer última venda</button><button class="btn ghost" id="b-zera" type="button">🧹 Recomeçar leilão</button></div>
@@ -463,6 +476,28 @@ if(MODO==='cel'){
     await sleep(4200);
     const n=S.itens.find(i=>!vendaDe(i.id));if(n){S.cur=n.id;S.lance=n.min}S.quem=null;S.hist=[];salva();vendendo=false;tudo();
   };
+  /* organizar tela (arrastar quadros) */
+  const LKEY='leilaoLayout1',PAD={1:['c-palco','c-rap'],2:['c-units'],3:['c-ganhou','c-itens','c-senha','c-saldos']};
+  const cols=()=>[...document.querySelectorAll('#pgrid .col')];
+  function aplica(L){cols().forEach(c=>{(L[c.dataset.col]||[]).forEach(id=>{const el=document.getElementById(id);if(el)c.appendChild(el)})})}
+  function guarda(){const L={};cols().forEach(c=>L[c.dataset.col]=[...c.children].filter(x=>x.classList.contains('card')).map(x=>x.id));try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
+  try{const L=JSON.parse(localStorage.getItem(LKEY)||'null');if(L)aplica(L)}catch(e){}
+  let ORG=false;
+  function modoOrg(on){ORG=on;$('#v-painel').classList.toggle('org',on);$('#b-org').textContent=on?'✅ Pronto':'✋ Organizar tela';$('#orgdica').hidden=!on;$('#b-orgpad').hidden=!on;
+    document.querySelectorAll('#pgrid .card').forEach(c=>{let h=c.querySelector(':scope>.alca');if(on&&!h){h=document.createElement('div');h.className='alca';h.textContent='✥ arraste';c.prepend(h);h.addEventListener('pointerdown',pega)}if(!on&&h)h.remove()})}
+  $('#b-org').onclick=()=>modoOrg(!ORG);
+  $('#b-orgpad').onclick=()=>{try{localStorage.removeItem(LKEY)}catch(e){}aplica(PAD)};
+  function pega(e){e.preventDefault();const card=e.currentTarget.parentElement;const r=card.getBoundingClientRect();const dx=e.clientX-r.left,dy=e.clientY-r.top;
+    const vaga=document.createElement('div');vaga.className='vaga';vaga.style.height=r.height+'px';card.after(vaga);
+    card.classList.add('arrastando');card.style.width=r.width+'px';card.style.left=r.left+'px';card.style.top=r.top+'px';
+    const move=ev=>{card.style.left=(ev.clientX-dx)+'px';card.style.top=(ev.clientY-dy)+'px';
+      let alvo=null,md=1e9;cols().forEach(c=>{const cr=c.getBoundingClientRect();const d=ev.clientX<cr.left?cr.left-ev.clientX:ev.clientX>cr.right?ev.clientX-cr.right:0;const dv=ev.clientY<cr.top?cr.top-ev.clientY:ev.clientY>cr.bottom?ev.clientY-cr.bottom:0;const t=d*3+dv;if(t<md){md=t;alvo=c}});
+      if(!alvo)return;const irmaos=[...alvo.children].filter(x=>x.classList.contains('card')&&x!==card);let antes=null;for(const x of irmaos){const xr=x.getBoundingClientRect();if(ev.clientY<xr.top+xr.height/2){antes=x;break}}
+      if(antes)alvo.insertBefore(vaga,antes);else alvo.appendChild(vaga);
+      let W=window,sy=ev.clientY;try{if(window.frameElement){W=parent;sy=window.frameElement.getBoundingClientRect().top+ev.clientY}}catch(e){}if(sy<70)W.scrollBy(0,-16);else if(sy>W.innerHeight-70)W.scrollBy(0,16)};
+    const solta=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',solta);removeEventListener('pointercancel',solta);
+      card.classList.remove('arrastando');card.style.width=card.style.left=card.style.top='';vaga.replaceWith(card);guarda()};
+    addEventListener('pointermove',move);addEventListener('pointerup',solta);addEventListener('pointercancel',solta)}
   function irTelao(){document.querySelector('.tab[data-v=telao]').click()}
   tudo();puxa();
   }
