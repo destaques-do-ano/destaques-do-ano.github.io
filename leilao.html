@@ -65,6 +65,13 @@ body.sotel{overflow:hidden}
 @keyframes pula{0%{transform:scale(1.25);color:#fff}100%{transform:none}}
 .lance .m{font-size:clamp(.9rem,2.4vmin,1.2rem);color:var(--or);font-weight:700}
 .quem{font-size:clamp(1rem,2.8vmin,1.4rem);margin-top:4px;min-height:1.6em}
+.lider{display:flex;align-items:center;justify-content:center;gap:.35em;margin-top:6px;font-family:Cinzel,serif;font-weight:900;color:var(--gold);font-size:clamp(1.8rem,7vmin,4.2rem);line-height:1;text-shadow:0 0 30px #f7c94866}
+.lider .ic{font-size:1.5em;filter:drop-shadow(0 6px 16px #000)}
+.lider small{display:block;font:600 clamp(.8rem,2vmin,1.1rem) Jost,sans-serif;color:var(--mut);letter-spacing:.2em;text-transform:uppercase;text-shadow:none;margin-bottom:.2em}
+.lider.novo{animation:lpula .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lpula{0%{transform:scale(.6);opacity:.2}100%{transform:scale(1);opacity:1}}
+.vendido .uni{font-size:clamp(5rem,22vmin,12rem);line-height:1;filter:drop-shadow(0 10px 30px #000);animation:lpula .7s cubic-bezier(.2,1.6,.4,1) .3s both}
+.vendido .unin{font-family:Cinzel,serif;font-weight:900;color:var(--gold);font-size:clamp(2rem,8vmin,4.6rem);text-shadow:0 0 30px #f7c94888}
 .vendido{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle,#2a1500ee,#000e 70%);opacity:0;pointer-events:none;transition:opacity .3s;padding:20px}
 .vendido.on{opacity:1}
 .vendido .carimbo{font-family:Cinzel,serif;font-weight:900;font-size:clamp(2.6rem,12vmin,7rem);color:var(--or);border:6px solid var(--or);border-radius:16px;padding:0 .3em;transform:rotate(-8deg) scale(2);opacity:0;text-shadow:0 0 30px #ff7a0088}
@@ -89,7 +96,10 @@ body.sotel{overflow:hidden}
 
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,28px) max(4vw,14px) 60px}
-.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"palco" "units" "rap" "dir";gap:16px;align-items:start}
+#c-palco{grid-area:palco}#c-units{grid-area:units}#c-rap{grid-area:rap}#c-dir{grid-area:dir}
+@media(min-width:821px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"palco dir" "units dir" "rap dir"}}
+@media(min-width:1200px){#v-painel.wrap{max-width:none}.grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.7fr) minmax(0,.95fr);grid-template-areas:"palco units dir" "rap units dir"}#kids .ku{grid-template-columns:minmax(0,1fr) 120px auto repeat(4,60px);padding:6px 8px}#kids .ku .ad{display:contents}#kids .ku .ad .btn{min-height:46px}.kids{gap:5px}}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .card h3{margin:0 0 10px;font-family:Cinzel,serif;color:var(--gold);font-size:1.15rem}
@@ -133,26 +143,33 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </style>
 <section id="v-painel" class="wrap" hidden aria-label="Painel do leiloeiro">
   <div class="grid">
-    <div class="card">
+    <div class="card" id="c-palco">
       <h3>🔨 No palco agora</h3>
       <div id="atual"></div>
       <div class="big-v" id="pv">0</div>
-      <div class="center mut" style="text-align:center;margin-bottom:8px">Macakitos · lance atual</div>
-      <label class="f">🗣️ Lance de cada unidade <span class="mut">(digite o que a unidade gritou e aperte Enter ou ✔, ou toque em +50/+100/+250/+500 na linha da unidade para somar e já marcar a unidade. Número maior que o lance atual = lance total. Número menor = "mais tanto")</span></label>
+      <div class="center mut" style="text-align:center;margin-bottom:8px" id="pquem">Macakitos · lance atual</div>
+      <div class="err" id="perr" role="alert"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn ghost" id="b-dlance" type="button" style="flex:1">↩️ Desfazer lance</button>
+        <button class="btn ghost" id="b-cont" type="button" style="flex:1">⏳ Dou-lhe uma…</button>
+      </div>
+      <button class="btn or big" id="b-vende" type="button" style="width:100%;margin-top:8px">🔨 Bater o martelo</button>
+    </div>
+    <div class="card" id="c-units">
+      <h3>🗣️ Lance de cada unidade</h3>
+      <div class="mut" style="font-size:.85rem">Digite o que a unidade gritou e aperte Enter ou ✔, ou toque em +50/+100/+250/+500 na linha dela. Número maior que o lance atual = lance total. Número menor = "mais tanto".</div>
       <div class="kids" id="kids"></div>
+    </div>
+    <div class="card" id="c-rap">
+      <h3>⚡ Sem escolher unidade</h3>
       <label class="f">Botões rápidos (somam ao lance atual)</label>
       <div class="mais" id="mais"></div>
-      <label class="f" for="soma">➕ Somar ao lance <span class="mut">(gritaram "mais 30"? digite 30)</span></label>
+      <label class="f" for="soma">➕ Somar ao lance</label>
       <div class="row" style="flex-wrap:nowrap"><input type="number" id="soma" inputmode="numeric" min="1" placeholder="Quanto somar" style="flex:1;min-width:0;font-size:1.3rem"><button class="btn" id="b-soma" type="button" style="white-space:nowrap">➕ Somar</button></div>
       <label class="f" for="lv">Ou digite o lance total</label>
       <input type="number" id="lv" inputmode="numeric" min="0" step="50">
-      <div class="err" id="perr" role="alert"></div>
-      <div class="row" style="margin-top:6px">
-        <button class="btn ghost" id="b-cont" type="button" style="flex:1">⏳ Dou-lhe uma, duas…</button>
-        <button class="btn or" id="b-vende" type="button" style="flex:1.4">🔨 Bater o martelo</button>
-      </div>
     </div>
-    <div style="display:grid;gap:16px">
+    <div id="c-dir" style="display:grid;gap:16px">
       <div class="card">
         <h3>🏆 Quem ganhou</h3>
         <div id="ganhou"></div>
@@ -351,6 +368,7 @@ if(MODO==='cel'){
   document.addEventListener('fullscreenchange',()=>{document.querySelector('nav.top').hidden=!!document.fullscreenElement});
 
   /* telão */
+  let LIDANT='';
   function telao(pulou){
     const it=item(S.cur);const tl=$('#tl');
     if(!it){tl.innerHTML=`<div class="espera"><div class="emo">🔨</div><h2>Leilão dos Macakitos</h2><div class="min">Aguardando o primeiro item…</div></div>`;return}
@@ -358,13 +376,14 @@ if(MODO==='cel'){
     tl.innerHTML=`<div class="k">Item ${S.itens.indexOf(it)+1} de ${S.itens.length}</div><div class="emo">${vd&&it.mis?esc(it.e):(it.mis?MISIMG:esc(it.e))}</div><h2>${esc(vd?it.n:pubN(it))}</h2>${vd&&it.mis?'<div class="min">❓ Era o prêmio misterioso!</div>':''}
       <div class="min">Lance mínimo: ${fmt(it.min)} Macakitos</div>
       <div class="lance"><small>${vd?'Arrematado por':'Lance atual'}</small><div class="v ${pulou?'pula':''}">${fmt(vd?vd.v:S.lance)}</div><div class="m">Macakitos</div></div>
-      <div class="quem">${vd?'🏆 Unidade <b>'+esc(un(vd.k))+'</b>':S.quem?'🙋 Unidade '+esc(un(S.quem)):'Qual unidade dá mais? 🙌'}</div>${!vd&&S.hist.length>1?`<div class="hist">${S.hist.slice(-4,-1).reverse().map(h=>`<span>${esc(un(h.k))} ${fmt(h.v)}</span>`).join('')}</div>`:''}`;
+      ${vd?`<div class="lider"><span class="ic">${UICO[vd.k]||'🏆'}</span><span><small>Arrematado por</small>${esc(vd.k)}</span></div>`:S.quem?`<div class="lider ${LIDANT!==S.quem+S.lance?'novo':''}"><span class="ic">${UICO[S.quem]||'🙋'}</span><span><small>Último lance</small>${esc(S.quem)}</span></div>`:'<div class="quem">Qual unidade dá mais? 🙌</div>'}${!vd&&S.hist.length>1?`<div class="hist">${S.hist.slice(-4,-1).reverse().map(h=>`<span>${esc(un(h.k))} ${fmt(h.v)}</span>`).join('')}</div>`:''}`;
   }
+  const _tel=telao;telao=function(p){_tel(p);LIDANT=S.quem?S.quem+S.lance:''};
   /* painel */
   function painel(){
     const it=item(S.cur);const vd=it&&vendaDe(it.id);
     $('#atual').innerHTML=it?`<div class="atual"><span class="e">${esc(it.e)}</span><div><b>${esc(it.n)}</b>${it.mis?' <span class="tag mis">❓ mistério: o telão não mostra</span>':''}<span class="mut">Lance mínimo ${fmt(it.min)}${vd?' · <span class="tag ok">vendido</span>':''}</span></div></div>`:'<div class="mut">Adicione ou escolha um item.</div>';
-    $('#pv').textContent=fmt(vd?vd.v:S.lance);
+    $('#pv').textContent=fmt(vd?vd.v:S.lance);$('#pquem').innerHTML=vd?'Vendido para <b>'+esc(un(vd.k))+'</b>':S.quem?'Macakitos · 🏆 <b>'+esc(un(S.quem))+'</b> na frente':'Macakitos · ninguém deu lance ainda';$('#b-dlance').disabled=!it||!!vd||!S.hist.length;
     $('#mais').innerHTML=[50,100,250,500].map(v=>`<button class="btn ghost" data-m="${v}" type="button" ${vd||!it?'disabled':''}>+${fmt(v)}</button>`).join('')+`<button class="btn ghost" data-m="0" type="button" ${vd||!it?'disabled':''}>Mínimo</button>`;
     if(document.activeElement!==$('#lv')||+$('#lv').value!==S.lance&&!$('#lv').dataset.digitando)$('#lv').value=S.lance;
     {const foco=document.activeElement&&document.activeElement.dataset.ku;
@@ -387,7 +406,7 @@ if(MODO==='cel'){
   async function dou(){const c=$('#cont');for(const t of ['Dou-lhe uma…','Dou-lhe duas…','Dou-lhe três…']){c.innerHTML=`<span>${t}</span>`;tom(330+t.length*8,.12);await sleep(900)}c.innerHTML=''}
   async function vendeuAnim(a){
     const it=item(a.i)||{e:'🎁',n:'Item'};const vd=$('#vend');
-    $('#vendp').innerHTML=`${a.mis?'❓ O prêmio misterioso era…<br>':''}${esc(it.e)} <b>${esc(it.n)}</b><br>para a unidade <b>${esc(un(a.k))}</b><br>por <b>${fmt(a.v)}</b> Macakitos`;
+    $('#vendp').innerHTML=`<div class="uni">${UICO[a.k]||'🏆'}</div><div class="unin">${esc(a.k)}</div>${a.mis?'❓ O prêmio misterioso era…<br>':''}${esc(it.e)} <b>${esc(it.n)}</b> por <b>${fmt(a.v)}</b> Macakitos`;
     vd.classList.add('on');tom(180,.25);setTimeout(()=>tom(180,.25),500);
     setTimeout(()=>{confetti(170,'canhao');setTimeout(()=>confetti(150),500)},450);
     await sleep(3800);vd.classList.remove('on');
@@ -432,6 +451,7 @@ if(MODO==='cel'){
   $('#b-desf').onclick=()=>{const v=S.vendas.pop();if(!v)return;S.cur=v.i;S.lance=v.v;S.quem=v.k;S.hist=[];S.anim=null;salva();tudo()};
   $('#b-zera').onclick=()=>{const b=$('#b-zera');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';setTimeout(()=>{b.dataset.ok='';b.textContent='🧹 Recomeçar leilão'},3000);return}
     S.vendas=[];S.hist=[];S.quem=null;S.anim=null;const n=S.itens[0];S.cur=n?n.id:null;S.lance=n?n.min:0;salva();b.dataset.ok='';b.textContent='🧹 Recomeçar leilão';tudo()};
+  $('#b-dlance').onclick=()=>{const it=item(S.cur);if(!it||vendaDe(it.id)||!S.hist.length)return;S.hist.pop();const p=S.hist[S.hist.length-1];S.lance=p?p.v:it.min;S.quem=p?p.k:null;$('#perr').textContent='';salva();tudo(true)};
   $('#b-cont').onclick=()=>{S.anim={t:'d',ts:Date.now()};salva();if(VIEW==='telao'){ULTANIM=S.anim.ts;dou()}};
   $('#b-vende').onclick=async()=>{
     const it=item(S.cur);if(!it||vendendo)return;const k=S.quem;
