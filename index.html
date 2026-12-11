@@ -701,12 +701,18 @@ function tConf(){
   const CONS=[['Everest','Emanuelly'],['Pantera','Ingrid'],['Panda','Milena'],['Coala','Helena'],['Trovão','João'],['Raptors','Rhulyan'],['Gaviões','Bryan']];
   const ks=AD.criancas||[];const base=n=>chv(String(n).replace(/\s*\([^)]*\)\s*$/,''));
   const unOf=k=>k.unidade||((String(k.nome).match(/\(([^)]*)\)\s*$/)||[])[1]||'');
-  const linhas=CONS.map(([u,c])=>{const da=ks.filter(k=>chv(unOf(k))===chv(u));const cc=chv(c),c4=cc.slice(0,4);
-    const ach=da.filter(k=>{const f=base(k.nome).split(' ')[0];return f===cc||f.slice(0,4)===c4});
-    return `<div style="padding:10px 0;border-bottom:1px solid #f7c94820"><div class="row"><b>${esc(u)}</b><span class="mut">conselheiro(a): ${esc(c)}</span><span style="margin-left:auto;font-weight:700;color:${ach.length?'var(--green)':'var(--red)'}">${ach.length?'✅ cadastrado(a)':'❌ ainda não'}</span></div>
-      ${ach.length?`<small>Como aparece: ${ach.map(k=>esc(k.nome)).join(', ')}</small><br>`:''}<small class="mut">${da.length} cadastrados nesta unidade${da.length?': '+da.map(k=>esc(base(k.nome)?String(k.nome).replace(/\s*\([^)]*\)\s*$/,''):k.nome)).join(', '):''}</small></div>`}).join('');
+  const lev=(x,y)=>{const d=Array.from({length:x.length+1},(_,i)=>[i]);for(let j=1;j<=y.length;j++)d[0][j]=j;for(let i=1;i<=x.length;i++)for(let j=1;j<=y.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(x[i-1]===y[j-1]?0:1));return d[x.length][y.length]};
+  const sem=n=>String(n).replace(/\s*\([^)]*\)\s*$/,'');
+  let ok=0;
+  const linhas=CONS.map(([u,c])=>{const da=ks.filter(k=>chv(unOf(k))===chv(u));const cc=chv(c);
+    const ach=da.filter(k=>{const f=base(k.nome).split(' ')[0];return f===cc||(f[0]===cc[0]&&lev(f,cc)<=2)});
+    if(ach.length)ok++;
+    return `<div style="padding:12px 0;border-bottom:1px solid #f7c94820">
+      <div style="font-size:1.1rem">${ach.length?'✅':'⏳'} <b>${esc(c)}</b> <span class="mut">· ${esc(u)}</span></div>
+      <div style="margin-top:2px;color:${ach.length?'var(--green)':'var(--mut)'}">${ach.length?'Já se cadastrou'+(sem(ach[0].nome)!==c?' (como <b>'+esc(sem(ach[0].nome))+'</b>)':''):'Ainda não se cadastrou'}</div>
+      <small class="mut">Cadastrados da ${esc(u)} (${da.length}): ${da.length?da.map(k=>esc(sem(k.nome))).join(', '):'ninguém ainda'}</small></div>`}).join('');
   $('#tabc').innerHTML=`<div class="stack">
-  <div class="card"><h3>👥 Conselheiros cadastrados no app</h3><small class="mut">Confere pelo primeiro nome e pela unidade do cadastro. Se aparecer ❌ mas o nome está na lista da unidade com outra grafia, está tudo certo.</small>${linhas}</div>
+  <div class="card"><h3>👥 Conselheiros no app</h3><div style="font-size:1.2rem;font-weight:700;margin:4px 0 2px">${ok} de ${CONS.length} já se cadastraram</div><small class="mut">✅ = já se cadastrou · ⏳ = ainda não. Embaixo de cada um aparece quem da unidade já está no app.</small>${linhas}</div>
   <div class="card"><h3>🏆 Vencedores de cada destaque</h3><small class="mut">Segredo! Só abra longe das crianças. Os votos continuam contando até você fechar a votação.</small>
   <div style="margin-top:10px"><button class="btn ${VENC?'ghost':''}" id="venc">${VENC?'🙈 Esconder vencedores':'👁 Mostrar vencedores'}</button></div><div id="vlist" style="margin-top:10px"></div></div></div>`;
   $('#venc').onclick=()=>{VENC=!VENC;tConf()};
