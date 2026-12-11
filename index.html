@@ -31,6 +31,7 @@ body.fundoimg .stage{background:linear-gradient(rgba(5,3,6,.35),rgba(5,3,6,.55))
 @keyframes tw{from{opacity:.25}to{opacity:.7}}
 @media (prefers-reduced-motion:reduce){body::before{animation:none}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 #app{position:relative;z-index:1;width:min(100%,720px);margin:0 auto;padding-block:calc(var(--pelh) + 14px) calc(clamp(60px,10vh,120px) + 24px)}
+@media(min-width:1000px){body.adm #app{width:min(100% - 48px,1360px)}body.adm .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}body.adm .tabs{justify-content:center}}
 h1,h2,h3{margin:0;text-wrap:balance}
 .gala{font-family:Cinzel,Georgia,serif;font-weight:700;color:var(--gold);letter-spacing:.08em;text-shadow:0 2px 18px #f7c94833}
 .mut{color:var(--mut)}
@@ -579,7 +580,7 @@ async function refresh(){AD=await rpc('adm_estado',{p_pass:PASS()})}
 async function act(fn,args,msg){try{const r=await rpc(fn,Object.assign({p_pass:PASS()},args||{}));await refresh();if(msg)toast(msg);return r}catch(e){toast(e.message,1);throw e}}
 const linkVotar=()=>location.origin+location.pathname;
 
-function adminRender(){
+function adminRender(){document.body.classList.add('adm');
   const tabs=[['painel','📊 Painel'],['criancas','👧 Crianças'],['nomes','🔤 Nomes'],['cats','🏅 Destaques'],['palco','🎤 Palco'],['leilao','🔨 Leilão'],['roteiro','📋 Roteiro'],['conf','✅ Conferir']];
   app.innerHTML=`${demoBanner()}
   <div class="top"><div class="row" style="gap:10px;flex-wrap:nowrap"><img class="emb sm" src="arte/logo.png" alt="" onerror="this.remove()"><h1 class="gala" style="font-size:1.4rem">Administrador</h1></div><button class="btn ghost sm" id="sairadm">Sair</button></div>
