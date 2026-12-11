@@ -90,7 +90,17 @@ button{font:inherit}
 </style>
 <main class="lin" id="lin"></main>
 <div id="senha" class="sdlg" hidden role="dialog" aria-modal="true" aria-label="Senha"><div class="sbox"><div style="font-size:2rem">🔒</div><b>Resultados secretos</b><input id="sp" type="password" inputmode="numeric" autocomplete="off" placeholder="Senha" aria-label="Senha"><div id="sm" class="smsg" role="alert"></div><div class="sbt"><button type="button" id="sno">Cancelar</button><button type="button" id="sok">Abrir</button></div></div></div>
+<section class="pend" id="agradecimentos"><div class="box" style="border-style:solid;border-color:var(--gold)"><h2>🙏 Agradecimentos</h2>
+<h3 style="margin:14px 0 6px;color:var(--gold)">🏅 À Diretoria</h3>
+<p style="margin:0 0 8px">Sem eles, nada disso aconteceria. Cada um recebe um troféu:</p>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"><span style="border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-weight:600">🏆 Jonas</span><span style="border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-weight:600">🏆 Eduarda</span><span style="border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-weight:600">🏆 Vinicius</span><span style="border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-weight:600">🏆 Dário</span><span style="border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-weight:600">🏆 Camargo</span><span style="border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-weight:600">🏆 Renato</span><span style="border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-weight:600">🏆 Julio</span><span style="border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-weight:600">🏆 Michele</span><span style="border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-weight:600">🏆 Janinne</span><span style="border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-weight:600">🏆 Henrique</span></div>
+<div class="txt" style="border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--mut);font-style:italic">Aqui vai o texto de agradecimento à Diretoria. O Jonas ainda vai escrever.</div>
+<h3 style="margin:18px 0 6px;color:var(--gold)">💛 Às crianças</h3>
+<p style="margin:0 0 8px">Sem elas, nós não teríamos motivo para estar aqui.</p>
+<div class="txt" style="border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--mut);font-style:italic">Aqui vai o texto de agradecimento às crianças. O Jonas ainda vai escrever.</div>
+</div></section>
 <section class="pend"><div class="box"><h2>Ainda a confirmar</h2><ul>
+<li>Os textos dos agradecimentos (Diretoria e crianças)</li>
 <li>Classe bíblica: os nomes de 10, 12 e 14 anos</li>
 <li>Quantos vídeos de unidade chegam (são 7 unidades; a ordem tem 5 lugares)</li>
 <li>Quem faz a oração de abertura e se tem oração no encerramento</li>
@@ -115,7 +125,8 @@ const R=[
  {h:'20:35',e:'🎬',t:'1 vídeo de unidade',d:'3 a 5 min.',k:'video'},
  {h:'20:40',e:'🏕️',t:'Melhor Unidade: anúncio dos pontos',d:'Revelar os pontos do ano de cada unidade, do 7º ao 1º. <b>Segredo até este momento.</b> ~10 min.',k:'prem',rev:'un'},
  {h:'20:50',e:'🔨',t:'Leilão dos Macakitos',d:'Jonas apresenta o <b>Dário</b>. Os pontos que acabaram de ser revelados viram o dinheiro de cada unidade. ~1 hora (dá para encurtar para 45 min).',q:'Dário',k:'final'},
- {h:'21:50',e:'🙏',t:'Encerramento',d:'Agradecimentos e despedida. Fim previsto por volta das 22h.',q:'Jonas e Duda'}
+ {h:'21:40',e:'🏅',t:'Homenagem à Diretoria',d:'Troféu para quem faz tudo acontecer: <b>Jonas, Eduarda, Vinicius, Dário, Camargo, Renato, Julio, Michele, Janinne e Henrique</b>. Palavras de agradecimento lá embaixo, em <b>🙏 Agradecimentos</b>. ~10 min.',k:'prem'},
+ {h:'21:50',e:'🙏',t:'Encerramento',d:'Agradecimento às crianças e despedida. Texto lá embaixo, em <b>🙏 Agradecimentos</b>. Fim previsto por volta das 22h.',q:'Jonas e Duda'}
 ];
 const KEY='galaRoteiroFeitos1';let F={};try{F=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(F))}catch(e){}};
