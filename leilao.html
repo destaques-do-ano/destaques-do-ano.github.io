@@ -113,6 +113,8 @@ label.f{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}
 .ku .nm{line-height:1.15}.ku .nm small{display:block;color:var(--mut);font-size:.78rem}
 .ku input{min-height:46px!important;font-size:1.25rem!important;text-align:right}
 .ku .btn{min-height:46px;padding:6px 14px}
+.ku .ad{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ku .ad .btn{min-height:38px;padding:4px;font-size:.95rem;background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
 @media(max-width:380px){.kids{grid-template-columns:minmax(0,1fr)}}
 .kid{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:#0b0709;color:var(--ink);border-radius:12px;padding:10px 12px;min-height:44px;cursor:pointer}
 .kid small{color:var(--mut);white-space:nowrap}
@@ -136,7 +138,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <div id="atual"></div>
       <div class="big-v" id="pv">0</div>
       <div class="center mut" style="text-align:center;margin-bottom:8px">Macakitos · lance atual</div>
-      <label class="f">🗣️ Lance de cada unidade <span class="mut">(digite o que a unidade gritou e aperte Enter ou ✔. Número maior que o lance atual = lance total. Número menor = "mais tanto", soma ao lance atual)</span></label>
+      <label class="f">🗣️ Lance de cada unidade <span class="mut">(digite o que a unidade gritou e aperte Enter ou ✔, ou toque em +50/+100/+250/+500 na linha da unidade para somar e já marcar a unidade. Número maior que o lance atual = lance total. Número menor = "mais tanto")</span></label>
       <div class="kids" id="kids"></div>
       <label class="f">Botões rápidos (somam ao lance atual)</label>
       <div class="mais" id="mais"></div>
@@ -362,7 +364,7 @@ if(MODO==='cel'){
     $('#mais').innerHTML=[50,100,250,500].map(v=>`<button class="btn ghost" data-m="${v}" type="button" ${vd||!it?'disabled':''}>+${fmt(v)}</button>`).join('')+`<button class="btn ghost" data-m="0" type="button" ${vd||!it?'disabled':''}>Mínimo</button>`;
     if(document.activeElement!==$('#lv')||+$('#lv').value!==S.lance&&!$('#lv').dataset.digitando)$('#lv').value=S.lance;
     {const foco=document.activeElement&&document.activeElement.dataset.ku;
-    if(!foco)$('#kids').innerHTML=KIDS.map(k=>{const s=saldo(k);const pode=s>=Math.max(S.lance,it?it.min:0);return `<div class="ku ${S.quem===k?'sel':''} ${pode&&!vd?'':'off'}"><div class="nm"><b style="font-size:1.25rem">${UICO[k]}</b> ${esc(k)}<small>${S.quem===k?'🏆 na frente':''}${VERSAL?' '+fmt(s):''}${pode?'':' sem saldo'}</small></div><input type="number" inputmode="numeric" data-ku="${esc(k)}" placeholder="lance" aria-label="Lance da unidade ${esc(k)}" ${vd||!it?'disabled':''}><button class="btn" type="button" data-kb="${esc(k)}" ${vd||!it?'disabled':''} aria-label="Registrar lance da ${esc(k)}">✔</button></div>`}).join('');}
+    if(!foco)$('#kids').innerHTML=KIDS.map(k=>{const s=saldo(k);const pode=s>=Math.max(S.lance,it?it.min:0);return `<div class="ku ${S.quem===k?'sel':''} ${pode&&!vd?'':'off'}"><div class="nm"><b style="font-size:1.25rem">${UICO[k]}</b> ${esc(k)}<small>${S.quem===k?'🏆 na frente':''}${VERSAL?' '+fmt(s):''}${pode?'':' sem saldo'}</small></div><input type="number" inputmode="numeric" data-ku="${esc(k)}" placeholder="lance" aria-label="Lance da unidade ${esc(k)}" ${vd||!it?'disabled':''}><button class="btn" type="button" data-kb="${esc(k)}" ${vd||!it?'disabled':''} aria-label="Registrar lance da ${esc(k)}">✔</button><div class="ad">${[50,100,250,500].map(v=>`<button class="btn" type="button" data-ka="${esc(k)}" data-kv="${v}" ${vd||!it?'disabled':''}>+${v}</button>`).join('')}</div></div>`}).join('');}
     $('#b-vende').disabled=!it||!!vd||!S.quem;$('#b-soma').disabled=!it||!!vd;$('#b-cont').disabled=!it||!!vd;
     if(!(document.activeElement&&document.activeElement.dataset.min))$('#itens').innerHTML=S.itens.map(i=>{const v=vendaDe(i.id);return `<div class="it ${i.id===S.cur?'cur':''}"><span class="e">${esc(i.e)}</span><div class="n">${esc(i.n)}${i.mis?' <span class="tag mis">❓ mistério</span>':''}<small>${v?'Vendido para '+esc(un(v.k))+' por '+fmt(v.v):`Lance inicial <input type="number" inputmode="numeric" data-min="${i.id}" value="${i.min}" aria-label="Lance inicial de ${esc(i.n)}" style="width:6.5em;min-height:32px;padding:4px 6px;text-align:right">`}</small></div>${v?'<span class="tag ok">vendido</span>':`<button class="btn ghost" data-pal="${i.id}" type="button" style="min-height:36px;padding:6px 10px">${i.id===S.cur?'No palco':'Levar ao palco'}</button>`}${v?'':`<button class="btn ghost" data-mis="${i.id}" type="button" title="Mistério" aria-label="${i.mis?'Tirar do mistério':'Deixar como mistério'}" style="min-height:36px;padding:6px 10px;${i.mis?'border-color:#7c3aed;background:#3a1d5a':''}">❓</button>`}${v?'':`<button class="btn ghost" data-del="${i.id}" type="button" aria-label="Apagar item" style="min-height:36px;padding:6px 10px">🗑️</button>`}</div>`}).join('');
     $('#b-ver').textContent=VERSAL?'🙈 Esconder saldos':'👁 Mostrar saldos';
@@ -398,6 +400,10 @@ if(MODO==='cel'){
     if(S.hist.length&&v<=S.lance){$('#perr').textContent='O lance precisa passar de '+fmt(S.lance)+'.';inp.select();return}
     if(saldo(k)<v){$('#perr').textContent='A unidade '+k+' não tem Macakitos suficientes para '+fmt(v)+'.';inp.select();return}
     inp.value='';inp.blur();S.lance=v;S.quem=k;S.hist.push({k,v});$('#perr').textContent='';salva();tudo(true)}
+  function somaUn(k,v){const it=item(S.cur);if(!it||vendaDe(it.id))return;const n=(S.hist.length?S.lance:it.min)+v;
+    if(saldo(k)<n){$('#perr').textContent='A unidade '+k+' não tem Macakitos suficientes para '+fmt(n)+'.';return}
+    S.lance=n;S.quem=k;S.hist.push({k,v:n});$('#perr').textContent='';salva();tudo(true)}
+  $('#kids').addEventListener('click',e=>{const b=e.target.closest('[data-ka]');if(b&&!b.disabled)somaUn(b.dataset.ka,+b.dataset.kv)});
   $('#kids').onclick=e=>{const b=e.target.closest('[data-kb]');if(!b||b.disabled)return;lanceUn(b.dataset.kb,$('#kids').querySelector(`[data-ku="${b.dataset.kb}"]`))};
   $('#kids').onkeydown=e=>{const i=e.target.closest('[data-ku]');if(i&&e.key==='Enter'){e.preventDefault();lanceUn(i.dataset.ku,i)}};
   $('#itens').onclick=e=>{const mz=e.target.closest('[data-mis]');if(mz){const it=item(+mz.dataset.mis);if(it){it.mis=!it.mis;salva();tudo()}return}
