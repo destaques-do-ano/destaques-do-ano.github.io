@@ -197,9 +197,15 @@ td.n,th.n{text-align:right;white-space:nowrap}
           <button class="btn" id="b-add" type="button">+ Adicionar</button>
         </div>
       </div>
-<div class="card" id="c-senha">
-        <h3>🔑 Senha do dia para as unidades</h3>
-        <div id="sdia"></div>
+      <div class="card" id="c-acesso">
+        <h3>👥 Quem pode ver o saldo no celular</h3>
+        <div class="mut" style="font-size:.88rem">Toque no nome para liberar (fica dourado) ou tirar. Cada pessoa vê só o saldo da própria unidade. Quem é da Diretoria vê uma tela de teste com números de mentira.</div>
+        <div id="acesso"></div>
+      </div>
+      <div class="card" id="c-previa">
+        <h3>📱 Como fica no celular</h3>
+        <div class="mut" style="font-size:.88rem">Prévia com números de mentira. Acompanha o leilão ao vivo.</div>
+        <div id="previa"></div>
       </div>
 <div class="card" id="c-saldos">
         <h3>💰 Saldos <button class="btn ghost" id="b-ver" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem;float:right">👁 Mostrar saldos</button></h3>
@@ -302,19 +308,13 @@ if(MODO==='cel'){
   else{
     $('#cnome').textContent='Olá, '+ME.nome+'!';
     let T=null,ULT=null;
-    const pede=(msg)=>{mostra(`<div style="font-size:2rem">🔒</div><b>O leilão está trancado</b><div class="mut" style="margin:6px 0 10px">Digite a senha que o diretor vai falar na hora.</div>
-      <input type="password" id="csen" autocomplete="off" placeholder="Senha" style="text-align:center;font-size:1.2rem"><button class="btn big" id="cok" type="button" style="margin-top:10px">🔓 Abrir</button><div class="err" id="cerr">${esc(msg||'')}</div>`);
-      const go=()=>{const v=$('#csen').value.trim();if(!v){$('#csen').focus();return}ss.set('lsenha',v);busca(true)};
-      $('#cok').onclick=go;$('#csen').onkeydown=e=>{if(e.key==='Enter')go()}};
-    async function busca(clicou){
-      clearTimeout(T);const sen=ss.get('lsenha')||'';
-      let r;try{r=await rpc('leilao_cel',{p_kid:ME.kid,p_pin:ME.pin,p_senha:sen})}catch(e){NOTA('⚠️ '+e.message+'. Tentando de novo…');T=setTimeout(busca,4000);return}
+    async function busca(){
+      clearTimeout(T);
+      let r;try{r=await rpc('leilao_cel',{p_kid:ME.kid,p_pin:ME.pin,p_senha:''})}catch(e){NOTA('⚠️ '+e.message+'. Tentando de novo…');T=setTimeout(busca,4000);return}
       NOTA('');
       if(!r.ok){
-        ss.del('lsenha');
         if(r.motivo==='login'){mostra(esc(r.erro)+'<br><a class="btn" href="./" style="display:inline-block;margin-top:12px;text-decoration:none">Ir para o app</a>');return}
-        if(r.motivo==='fechado'){mostra('<div style="font-size:2rem">⏳</div><b>O leilão ainda não começou</b><div class="mut">Aguarde o diretor liberar. Esta tela atualiza sozinha.</div>');T=setTimeout(busca,5000);return}
-        pede(sen||clicou?r.erro:'');return}
+        mostra('<div style="font-size:2rem">⏳</div><b>O leilão ainda não foi liberado para você</b><div class="mut">Aguarde o diretor. Esta tela atualiza sozinha.</div>');T=setTimeout(busca,4000);return}
       if(r.semunidade){mostra('🙂 A '+esc(r.unidade||'sua unidade')+' não participa do leilão.<br><span class="mut">Só as unidades têm saldo de Macakitos.</span>');return}
       trava.hidden=true;cont.hidden=false;
       $('#ola').innerHTML=r.teste?'🧪 <b>Modo teste da Diretoria</b><br><small>Os números são de mentira. As unidades veem o saldo de verdade.</small>':'Unidade <b>'+esc(un(r.unidade))+'</b><br><small>Só a sua unidade vê este saldo.</small>';
@@ -343,7 +343,7 @@ if(MODO==='cel'){
     fb.onclick=cheia;document.addEventListener('click',()=>{if(!document.fullscreenElement)cheia()});
     let tm;const mostra=()=>{fb.classList.remove('some');clearTimeout(tm);tm=setTimeout(()=>fb.classList.add('some'),3000)};addEventListener('mousemove',mostra);mostra();
     document.addEventListener('fullscreenchange',()=>{fb.hidden=!!document.fullscreenElement})}
-  let S={itens:[],vendas:[],cur:null,lance:0,quem:null,nid:1,hist:[]},PTS={},SENHA=null,VER=-1,VERSAL=false;
+  let S={itens:[],vendas:[],cur:null,lance:0,quem:null,nid:1,hist:[]},PTS={},SENHA=null,VER=-1,VERSAL=false,PESS=[],PESSK='';
   let VIEW='telao',vendendo=false,ULTANIM=null,primeira=true,salvando=false,pend=false,mudou=0;
   const gasto=k=>S.vendas.filter(v=>v.k===k).reduce((a,v)=>a+v.v,0);
   const ini=k=>PTS[k]??0;
@@ -366,7 +366,7 @@ if(MODO==='cel'){
   async function puxa(){
     if(salvando||pend||Date.now()-mudou<1200)return;
     let r;try{r=await rpc('adm_leilao',{p_pass:PASS})}catch(e){NOTA('⚠️ '+e.message);return}
-    NOTA('');PTS=r.pontos||{};const novaSenha=r.senha;
+    NOTA('');PTS=r.pontos||{};const novaSenha=r.senha;const pk=JSON.stringify(r.pessoas||[]);if(pk!==PESSK){PESSK=pk;PESS=r.pessoas||[];acessoR()}
     if(r.ver!==VER||novaSenha!==SENHA){const pulou=r.estado.lance!==S.lance;VER=r.ver;SENHA=novaSenha;S=Object.assign({itens:[],vendas:[],cur:null,lance:0,quem:null,nid:1,hist:[]},r.estado);S.hist=S.hist||[];
       if(primeira){ULTANIM=S.anim?S.anim.ts:null;primeira=false}
       tudo(pulou);anima()}
@@ -405,14 +405,30 @@ if(MODO==='cel'){
     if(!(document.activeElement&&document.activeElement.dataset.min))$('#itens').innerHTML=S.itens.map(i=>{const v=vendaDe(i.id);return `<div class="it ${i.id===S.cur?'cur':''}"><span class="e">${esc(i.e)}</span><div class="n">${esc(i.n)}${i.mis?' <span class="tag mis">❓ mistério</span>':''}<small>${v?'Vendido para '+esc(un(v.k))+' por '+fmt(v.v):`Lance inicial <input type="number" inputmode="numeric" data-min="${i.id}" value="${i.min}" aria-label="Lance inicial de ${esc(i.n)}" style="width:6.5em;min-height:32px;padding:4px 6px;text-align:right">`}</small></div>${v?'<span class="tag ok">vendido</span>':`<button class="btn ghost" data-pal="${i.id}" type="button" style="min-height:36px;padding:6px 10px">${i.id===S.cur?'No palco':'Levar ao palco'}</button>`}${v?'':`<button class="btn ghost" data-mis="${i.id}" type="button" title="Mistério" aria-label="${i.mis?'Tirar do mistério':'Deixar como mistério'}" style="min-height:36px;padding:6px 10px;${i.mis?'border-color:#7c3aed;background:#3a1d5a':''}">❓</button>`}${v?'':`<button class="btn ghost" data-del="${i.id}" type="button" aria-label="Apagar item" style="min-height:36px;padding:6px 10px">🗑️</button>`}</div>`}).join('');
     $('#b-ver').textContent=VERSAL?'🙈 Esconder saldos':'👁 Mostrar saldos';
     if(!document.activeElement||!document.activeElement.dataset.ini)$('#tab').innerHTML=VERSAL?KIDS.map(k=>`<tr><td>${UICO[k]} ${esc(k)}</td><td class="n"><input type="number" inputmode="numeric" data-ini="${esc(k)}" value="${ini(k)}" aria-label="Saldo inicial ${esc(k)}" style="width:7.5em;min-height:38px;text-align:right"></td><td class="n">${fmt(gasto(k))}</td><td class="n"><b>${fmt(saldo(k))}</b></td></tr>`).join(''):KIDS.map(k=>`<tr><td>${UICO[k]} ${esc(k)}</td><td class="n mut">•••</td><td class="n mut">•••</td><td class="n mut">•••</td></tr>`).join('');
-    if(!(document.activeElement&&document.activeElement.id==='sdv'))$('#sdia').innerHTML=SENHA?`<div style="font-size:1.2rem;font-weight:700;color:#7ee2b0">🟢 Liberado</div><div class="mut" style="margin:4px 0 10px">Senha do dia: <b style="color:var(--gold);font-size:1.2rem">${esc(SENHA)}</b>. As crianças abrem no app em <b>🔨 Leilão</b> e cada uma vê só o saldo da própria unidade.</div><button class="btn ghost" id="sdf" type="button">🔒 Trancar de novo</button>`
-      :`<div style="font-size:1.2rem;font-weight:700;color:#ff8a8a">🔴 Trancado</div><div class="mut" style="margin:4px 0 10px">Ninguém vê saldo nenhum. Na hora do leilão, invente uma senha, toque em Liberar e fale a senha para as unidades.</div><div class="row" style="flex-wrap:nowrap"><input type="text" id="sdv" placeholder="Invente a senha" autocomplete="off" style="flex:1"><button class="btn" id="sdl" type="button">🔓 Liberar</button></div>`;
+    acessoR();previaR();
   }
   function ganhou(){
     const vs=S.vendas;const lista=vs.length?vs.map((v,n)=>{const i=item(v.i)||{e:'🎁',n:'Item'};return `<div class="it"><span class="e">${esc(i.e)}</span><div class="n">${esc(i.n)}<small>${n+1}º vendido</small></div><div style="text-align:right;white-space:nowrap"><b>${esc(un(v.k))}</b><br><small class="mut">${fmt(v.v)} Macakitos</small></div></div>`}).join(''):'<div class="mut">Nenhum prêmio vendido ainda.</div>';
     const porUn=KIDS.map(k=>{const m=vs.filter(v=>v.k===k);return `<tr><td>${UICO[k]} ${esc(k)}</td><td class="n">${m.length}</td><td class="n">${fmt(gasto(k))}</td><td class="n"><b>${VERSAL?fmt(saldo(k)):'•••'}</b></td></tr>`}).join('');
     $('#ganhou').innerHTML=`<div class="itens">${lista}</div><table style="margin-top:12px"><thead><tr><th>Unidade</th><th class="n">Prêmios</th><th class="n">Gastou</th><th class="n">Sobrou</th></tr></thead><tbody>${porUn}</tbody></table>${VERSAL?'':'<small class="mut">O que sobrou de cada unidade aparece quando você toca em "👁 Mostrar saldos".</small>'}`;
   }
+  const sem=n=>String(n).replace(/\s*\([^)]*\)\s*$/,'');
+  const grp=p=>{const u=(p.unidade||'').trim();return KIDS.find(k=>k.toLowerCase()===u.toLowerCase())||(u.toLowerCase()==='diretoria'?'Diretoria':'Outros')};
+  const CONSN={Everest:'emanuelly',Pantera:'ingrid',Panda:'milena',Coala:'helena','Trovão':'joao',Raptors:'rhulyan','Gaviões':'bryan'};
+  const nk=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const ehCons=p=>{const c=CONSN[grp(p)];if(!c)return false;return nk(sem(p.nome)).split(/\s+/).some(w=>w===c||(w[0]===c[0]&&Math.abs(w.length-c.length)<=1&&w.slice(0,3)===c.slice(0,3)))};
+  function acessoR(){const el=$('#acesso');if(!el)return;const G=[...KIDS,'Diretoria','Outros'];
+    el.innerHTML=G.map(g=>{const ps=PESS.filter(p=>grp(p)===g).sort((a,b)=>ehCons(b)-ehCons(a));if(!ps.length)return '';const n=ps.filter(p=>p.ok).length;
+      return `<div style="margin-top:12px"><div class="row" style="gap:6px;align-items:center"><b>${UICO[g]||(g==='Diretoria'?'🧪':'👤')} ${esc(g)}</b><small class="mut">${n} de ${ps.length} liberados</small><span style="flex:1"></span><button class="btn ghost" type="button" data-pu="${esc(g)}" data-on="1" style="min-height:32px;padding:4px 10px;font-size:.8rem">Liberar todos</button><button class="btn ghost" type="button" data-pu="${esc(g)}" data-on="0" style="min-height:32px;padding:4px 10px;font-size:.8rem">Tirar todos</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${ps.map(p=>`<button type="button" data-pk="${esc(p.id)}" aria-pressed="${p.ok}" style="min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid ${p.ok?'var(--gold)':'var(--line)'};background:${p.ok?'linear-gradient(#ffe58a,#e2b53a)':'transparent'};color:${p.ok?'#2a1a00':'var(--ink)'};font:600 .9rem Jost,sans-serif;cursor:pointer">${p.ok?'✅ ':''}${ehCons(p)?'⭐ ':''}${esc(sem(p.nome))}</button>`).join('')}</div></div>`}).join('')||'<div class="mut">Ninguém cadastrado ainda.</div>'}
+  function previaR(){const el=$('#previa');if(!el)return;const it=item(S.cur);const vd=it&&vendaDe(it.id);const ini=5000,gs=0,sd=ini-gs;
+    el.innerHTML=`<div style="max-width:300px;margin:10px auto 0;border:8px solid #222;border-radius:30px;background:#0b0709;padding:14px 12px;box-shadow:0 10px 30px #000a">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><img src="arte/logo.png" alt="" style="width:26px"><b style="font-family:Cinzel,serif;color:var(--gold);font-size:.9rem">Leilão dos Macakitos</b></div>
+      <div style="text-align:center;font-size:.85rem;margin-bottom:6px">Unidade <b>🐼 Panda</b><br><small class="mut">Só a sua unidade vê este saldo.</small></div>
+      <div class="carteira" style="padding:14px 70px 14px 12px"><div style="font-size:.75rem;opacity:.85">Saldo da unidade</div><div class="v" style="font-family:Cinzel,serif;font-weight:900;font-size:2rem">${fmt(sd)}</div><div style="font-size:.75rem;opacity:.85">Gastou ${fmt(gs)} de ${fmt(ini)}</div></div>
+      <div style="margin-top:10px;font-size:.85rem;text-align:center">${it&&!vd?`No palco agora: <b>${it.mis?'❓ Prêmio Misterioso':esc(it.e)+' '+esc(it.n)}</b><br>Lance atual: <b>${fmt(S.lance)}</b>`:'Aguardando o próximo item… 🔨'}</div>
+      ${it&&!vd?`<div class="msg" style="margin-top:8px;font-size:.85rem;text-align:center">${S.quem==='Panda'?'🏆 Vocês estão ganhando!':S.quem?'⚠️ '+esc(un(S.quem))+' está na frente':'Ninguém deu lance ainda'}</div><div class="mut" style="font-size:.75rem;text-align:center;margin-top:4px">🗣️ Para dar lance, grite! O leiloeiro registra no telão.</div>`:''}
+    </div>`}
   function tudo(p){telao(p);painel();ganhou()}
 
   /* animações no telão (vale para qualquer aparelho com o telão aberto) */
@@ -457,10 +473,10 @@ if(MODO==='cel'){
     try{await rpc('adm_leilao_pontos',{p_pass:PASS,p_unidade:k,p_pontos:v});PTS[k]=v;$('#perr').textContent=''}catch(er){$('#perr').textContent=er.message}tudo()};
   $('#itens').onchange=e=>{const id=+e.target.dataset.min;if(!id)return;const it=item(id);if(!it)return;it.min=Math.max(0,parseInt(e.target.value)||0);if(S.cur===id&&!S.hist.length)S.lance=it.min;e.target.blur();salva();tudo()};
   $('#b-ver').onclick=()=>{VERSAL=!VERSAL;painel();ganhou()};
-  $('#sdia').onclick=async e=>{
-    if(e.target.id==='sdl'){const v=$('#sdv').value.trim();if(!v){$('#sdv').focus();return}try{await rpc('adm_leilao_senha',{p_pass:PASS,p_senha:v});SENHA=v;painel()}catch(er){$('#perr').textContent=er.message}}
-    if(e.target.id==='sdf'){try{await rpc('adm_leilao_senha',{p_pass:PASS,p_senha:null});SENHA=null;painel()}catch(er){$('#perr').textContent=er.message}}};
-  $('#sdia').onkeydown=e=>{if(e.target.id==='sdv'&&e.key==='Enter')$('#sdl').click()};
+  $('#acesso').onclick=async e=>{const b=e.target.closest('[data-pk],[data-pu]');if(!b)return;
+    let ids,on;if(b.dataset.pk){const p=PESS.find(x=>x.id===b.dataset.pk);if(!p)return;ids=[p.id];on=!p.ok}else{ids=PESS.filter(x=>grp(x)===b.dataset.pu).map(x=>x.id);on=b.dataset.on==='1'}
+    PESS.forEach(x=>{if(ids.includes(x.id))x.ok=on});PESSK='';acessoR();
+    try{await rpc('adm_leilao_acesso',{p_pass:PASS,p_kids:ids,p_on:on});$('#perr').textContent=''}catch(er){$('#perr').textContent=er.message;puxa()}};
   $('#b-desf').onclick=()=>{const v=S.vendas.pop();if(!v)return;S.cur=v.i;S.lance=v.v;S.quem=v.k;S.hist=[];S.anim=null;salva();tudo()};
   $('#b-zera').onclick=()=>{const b=$('#b-zera');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';setTimeout(()=>{b.dataset.ok='';b.textContent='🧹 Recomeçar leilão'},3000);return}
     S.vendas=[];S.hist=[];S.quem=null;S.anim=null;const n=S.itens[0];S.cur=n?n.id:null;S.lance=n?n.min:0;salva();b.dataset.ok='';b.textContent='🧹 Recomeçar leilão';tudo()};
@@ -477,7 +493,7 @@ if(MODO==='cel'){
     const n=S.itens.find(i=>!vendaDe(i.id));if(n){S.cur=n.id;S.lance=n.min}S.quem=null;S.hist=[];salva();vendendo=false;tudo();
   };
   /* organizar tela (arrastar quadros) */
-  const LKEY='leilaoLayout1',PAD={1:['c-palco','c-rap'],2:['c-units'],3:['c-ganhou','c-itens','c-senha','c-saldos']};
+  const LKEY='leilaoLayout1',PAD={1:['c-palco','c-rap'],2:['c-units'],3:['c-ganhou','c-previa','c-acesso','c-itens','c-saldos']};
   const cols=()=>[...document.querySelectorAll('#pgrid .col')];
   function aplica(L){cols().forEach(c=>{(L[c.dataset.col]||[]).forEach(id=>{const el=document.getElementById(id);if(el)c.appendChild(el)})})}
   function guarda(){const L={};cols().forEach(c=>L[c.dataset.col]=[...c.children].filter(x=>x.classList.contains('card')).map(x=>x.id));try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}

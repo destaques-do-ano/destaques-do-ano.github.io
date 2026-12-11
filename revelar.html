@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revelação · Noite de Gala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Jost:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--gold:#f7c948;--gold2:#ffe58a;--ink:#fff7e6;--mut:#d9c7a8;--or:#ff8a1f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0709;color:var(--ink);font:18px/1.4 Jost,system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+.palco{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse 60% 55% at 50% 38%,#3a250e 0%,#160b06 55%,#070304 100%)}
+.cort{position:absolute;top:0;bottom:0;width:15%;background:url(arte/cortina.jpg) center/cover;z-index:2;box-shadow:inset -30px 0 40px #0008}
+.cort.e{left:0}.cort.d{right:0;transform:scaleX(-1)}
+.bamb{position:absolute;left:0;right:0;top:0;height:clamp(60px,13vh,130px);background:url(arte/bambolim.png) center top/100% 100% no-repeat;z-index:3}
+.plat{position:absolute;left:0;right:0;bottom:0;height:clamp(70px,16vh,170px);background:url(arte/plateia.webp) center bottom/cover no-repeat;z-index:3;pointer-events:none}
+.luz{position:absolute;left:50%;top:-10%;width:60vw;height:120vh;transform:translateX(-50%);background:radial-gradient(ellipse 40% 60% at 50% 0,#ffe7a633,transparent 70%);z-index:1;pointer-events:none}
+.cena{position:absolute;inset:clamp(70px,14vh,140px) 16% clamp(80px,17vh,180px);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(6px,1.4vh,14px)}
+.tit{font-family:Cinzel,serif;font-weight:900;color:var(--gold);font-size:clamp(1.6rem,5.5vmin,3.6rem);text-shadow:0 0 30px #f7c94866;letter-spacing:.04em}
+.sub{color:var(--mut);letter-spacing:.25em;text-transform:uppercase;font-size:clamp(.8rem,2vmin,1.1rem)}
+.pos{font-family:Cinzel,serif;font-weight:900;font-size:clamp(1.4rem,5vmin,3rem);color:var(--gold2)}
+.nome{font-family:Cinzel,serif;font-weight:900;font-size:clamp(2.4rem,10vmin,6.5rem);line-height:1.05;color:#fff;text-shadow:0 0 40px #f7c948aa,0 4px 0 #6b4a00}
+.nome.entra{animation:entra .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes entra{0%{transform:scale(.3);opacity:0;filter:blur(8px)}100%{transform:scale(1);opacity:1;filter:none}}
+.tambor{font-size:clamp(3rem,12vmin,7rem);animation:treme .12s infinite alternate}
+@keyframes treme{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.lista{display:grid;gap:clamp(4px,1vh,10px);width:min(760px,100%)}
+.lin{display:flex;align-items:center;gap:14px;padding:clamp(6px,1.2vh,12px) 18px;border:1px solid #f7c94855;border-radius:14px;background:#000a;font-size:clamp(1rem,2.8vmin,1.6rem);animation:entra .5s both}
+.lin b{font-family:Cinzel,serif;color:var(--gold);min-width:6em;text-align:left}
+.lin span{flex:1;text-align:left;font-weight:700}
+.lin.top{border-color:var(--gold);background:linear-gradient(90deg,#3a2a05,#000a);font-size:clamp(1.2rem,3.4vmin,2rem)}
+.ctl{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:10;display:flex;gap:8px;opacity:.9;transition:opacity .4s}
+.ctl.some{opacity:0}
+.ctl button{min-height:46px;padding:8px 18px;border-radius:999px;border:1px solid #f7c94880;background:#000c;color:var(--gold2);font:700 1rem Jost,sans-serif;cursor:pointer}
+.ctl button.pri{background:linear-gradient(#ffe58a,#e2b53a);color:#2a1a00;border:0}
+#fx{position:fixed;inset:0;z-index:9;pointer-events:none}
+.login{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b0709;padding:20px;text-align:center}
+.login input{max-width:280px;width:100%;min-height:46px;border-radius:12px;border:1px solid #f7c94860;background:#000;color:#fff;padding:8px 12px;font-size:16px}
+.login button{min-height:46px;padding:10px 24px;border:0;border-radius:12px;font-weight:700;background:linear-gradient(#ffe58a,#e2b53a);color:#2a1a00;font-size:16px}
+</style>
+</head>
+<body>
+<div class="palco" aria-live="polite">
+  <div class="luz"></div><div class="cort e"></div><div class="cort d"></div><div class="bamb"></div>
+  <div class="cena" id="cena"></div>
+  <div class="plat"></div>
+</div>
+<canvas id="fx"></canvas>
+<div class="ctl" id="ctl"><button type="button" id="ant">◀ Voltar</button><button type="button" class="pri" id="prox">Revelar ▶</button><button type="button" id="cheia">⛶ Tela cheia</button></div>
+<div class="login" id="login" hidden><div style="font-size:2.4rem">🔒</div><b style="font-family:Cinzel,serif;color:#f7c948;font-size:1.3rem">Resultados secretos</b><p>Senha do administrador</p><input id="lp" type="password" autocomplete="off"><button id="lg" type="button">Entrar</button><p id="le" style="color:#ff8a8a"></p></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG=window.VOTACAO||{};
+const QUAL=(location.hash||'#bb').slice(1);
+const INFO={bb:{t:'📖 Bom de Bíblia',s:'Os 5 vencedores',ab:'Quem sabe mais a Bíblia?'},cb:{t:'📜 Classe Bíblica',s:'Um destaque por idade',ab:'Destaques da Classe Bíblica'},un:{t:'🏆 Melhor Unidade',s:'Pontos do ano',ab:'Qual unidade fez mais pontos?'}}[QUAL]||{t:'Revelação',s:'',ab:''};
+document.title=INFO.t.replace(/^\S+\s/,'')+' · Noite de Gala';
+let L=[],I=-1,ocupado=false;
+async function rpc(fn,a){const r=await fetch(CFG.URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.KEY,Authorization:'Bearer '+CFG.KEY},body:JSON.stringify(a)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||'Erro');return j}
+/* confete */
+const fx=$('#fx'),cx=fx.getContext('2d');let P=[],raf=0;
+function rs(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
+function confete(n){const C=['#f7c948','#ffe58a','#ff8a1f','#fff','#e2b53a'];for(let i=0;i<n;i++)P.push({x:Math.random()*fx.width,y:-20-Math.random()*fx.height*.3,vx:(Math.random()-.5)*3*devicePixelRatio,vy:(2+Math.random()*4)*devicePixelRatio,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,w:(6+Math.random()*8)*devicePixelRatio,c:C[i%C.length]});if(!raf)loop()}
+function loop(){cx.clearRect(0,0,fx.width,fx.height);P=P.filter(p=>p.y<fx.height+30);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);cx.restore()}raf=P.length?requestAnimationFrame(loop):0}
+let AC=null;function tom(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function tambor(ms){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;for(let t=0;t<ms/1000;t+=.06){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=90+Math.random()*20;g.gain.setValueAtTime(.05+t*.04,t0+t);g.gain.exponentialRampToValueAtTime(.001,t0+t+.05);o.connect(g);g.connect(AC.destination);o.start(t0+t);o.stop(t0+t+.06)}}catch(e){}}
+
+const capa=()=>{$('#cena').innerHTML=`<div class="sub">Noite de Gala · Destaques do Ano</div><div class="tit">${esc(INFO.t)}</div><div class="pos" style="color:var(--mut);font-family:Jost,sans-serif;font-weight:600">${esc(INFO.ab)}</div>`;$('#prox').textContent='Começar ▶'};
+const final=()=>{const top=L.length-1;$('#cena').innerHTML=`<div class="tit">${esc(INFO.t)}</div><div class="lista">${L.slice().reverse().map((x,i)=>`<div class="lin ${i===0&&QUAL!=='cb'?'top':''}" style="animation-delay:${i*.12}s"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>`;$('#prox').textContent='Fim ✓';confete(160)};
+async function mostra(i){
+  if(ocupado)return;ocupado=true;
+  if(i<0){capa();ocupado=false;return}
+  if(i>=L.length){final();ocupado=false;return}
+  const x=L[i];const ult=i===L.length-1;
+  $('#cena').innerHTML=`<div class="sub">${esc(INFO.t)}</div><div class="pos">${esc(x[0])}</div><div class="tambor">🥁</div>`;
+  $('#prox').textContent='…';
+  const ms=ult?2600:1500;tambor(ms);await new Promise(r=>setTimeout(r,ms));
+  $('#cena').innerHTML=`<div class="sub">${esc(INFO.t)}</div><div class="pos">${esc(x[0])}</div><div class="nome entra">${esc(x[1])}</div>`;
+  tom(660,.25);setTimeout(()=>tom(880,.35),180);confete(ult?260:120);
+  $('#prox').textContent=ult?'Ver todos ▶':'Próximo ▶';ocupado=false;
+}
+function vai(d){if(ocupado||!L.length)return;const n=Math.max(-1,Math.min(L.length,I+d));if(n===I)return;I=n;mostra(I)}
+$('#prox').onclick=e=>{e.stopPropagation();vai(1)};$('#ant').onclick=e=>{e.stopPropagation();vai(-1)};
+$('#cheia').onclick=e=>{e.stopPropagation();const el=document.documentElement;try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const p=f.call(el);if(p&&p.catch)p.catch(()=>{})}}catch(er){}};
+addEventListener('keydown',e=>{if(!$('#login').hidden)return;if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'||e.key==='PageDown'){e.preventDefault();vai(1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();vai(-1)}});
+let tm;const mctl=()=>{$('#ctl').classList.remove('some');clearTimeout(tm);tm=setTimeout(()=>$('#ctl').classList.add('some'),3500)};addEventListener('mousemove',mctl);addEventListener('touchstart',mctl,{passive:true});mctl();
+
+async function carrega(p){const d=await rpc('adm_gala_segredos',{p_pass:p});L=(d[QUAL]||[]).filter(x=>x&&x[1]&&!/a definir/i.test(x[1]));if(!L.length)throw new Error('Ainda não há resultados para mostrar.');I=-1;capa()}
+let PASS=null;try{PASS=sessionStorage.getItem('adm')}catch(e){}
+const pedir=(msg)=>{$('#login').hidden=false;$('#le').textContent=msg||'';$('#lp').focus()};
+$('#lg').onclick=async()=>{const p=$('#lp').value;try{await carrega(p);try{sessionStorage.setItem('adm',p)}catch(e){}$('#login').hidden=true}catch(e){$('#le').textContent=e.message}};
+$('#lp').onkeydown=e=>{if(e.key==='Enter')$('#lg').click()};
+if(!(CFG.URL&&CFG.KEY))pedir('App sem servidor configurado.');
+else if(PASS)carrega(PASS).catch(e=>pedir(e.message));else pedir('');
+}
+</script>
+</body>
+</html>
