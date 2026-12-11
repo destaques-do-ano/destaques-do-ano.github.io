@@ -317,7 +317,7 @@ if(MODO==='cel'){
         pede(sen||clicou?r.erro:'');return}
       if(r.semunidade){mostra('🙂 A '+esc(r.unidade||'sua unidade')+' não participa do leilão.<br><span class="mut">Só as unidades têm saldo de Macakitos.</span>');return}
       trava.hidden=true;cont.hidden=false;
-      $('#ola').innerHTML='Unidade <b>'+esc(un(r.unidade))+'</b><br><small>Só a sua unidade vê este saldo.</small>';
+      $('#ola').innerHTML=r.teste?'🧪 <b>Modo teste da Diretoria</b><br><small>Os números são de mentira. As unidades veem o saldo de verdade.</small>':'Unidade <b>'+esc(un(r.unidade))+'</b><br><small>Só a sua unidade vê este saldo.</small>';
       $('#ct').textContent='Saldo da unidade';$('#cv').textContent=fmt(r.saldo);
       $('#cb').style.width=(r.ini?Math.max(0,Math.round(r.saldo*100/r.ini)):0)+'%';
       $('#cs').textContent='Gastou '+fmt(r.gasto)+' de '+fmt(r.ini);
