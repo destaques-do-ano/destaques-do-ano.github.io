@@ -54,6 +54,10 @@ html,body{margin:0;height:100%;background:#0b0709;color:var(--ink);font:18px/1.4
 .pod .p1 .lp{font-size:clamp(2rem,7vmin,4.6rem)}
 .pod .p1.aberta{background:linear-gradient(160deg,#6b4a00,#1a0f02);box-shadow:0 0 60px #f7c94877}
 .dica{color:var(--mut);font-size:clamp(.8rem,2vmin,1rem)}
+.uimg{width:82%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:2px solid var(--uc,#f7c948);box-shadow:0 0 30px var(--uc,#f7c948)}
+.pod .uimg{width:70%}
+.uc.aberta{border-color:var(--uc,#f7c948);box-shadow:0 0 40px color-mix(in srgb,var(--uc,#f7c948) 55%,transparent)}
+.lin img{width:clamp(34px,6vmin,56px);height:clamp(34px,6vmin,56px);object-fit:cover;border-radius:8px;border:1px solid #f7c94880}
 .login{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b0709;padding:20px;text-align:center}
 .login input{max-width:280px;width:100%;min-height:46px;border-radius:12px;border:1px solid #f7c94860;background:#000;color:#fff;padding:8px 12px;font-size:16px}
 .login button{min-height:46px;padding:10px 24px;border:0;border-radius:12px;font-weight:700;background:linear-gradient(#ffe58a,#e2b53a);color:#2a1a00;font-size:16px}
@@ -87,7 +91,7 @@ let AC=null;function tom(f,d){try{AC=AC||new (window.AudioContext||window.webkit
 function tambor(ms){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;for(let t=0;t<ms/1000;t+=.06){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=90+Math.random()*20;g.gain.setValueAtTime(.05+t*.04,t0+t);g.gain.exponentialRampToValueAtTime(.001,t0+t+.05);o.connect(g);g.connect(AC.destination);o.start(t0+t);o.stop(t0+t+.06)}}catch(e){}}
 
 const capa=()=>{$('#cena').innerHTML=`<div class="sub">Noite de Gala · Destaques do Ano</div><div class="tit">${esc(INFO.t)}</div><div class="pos" style="color:var(--mut);font-family:Jost,sans-serif;font-weight:600">${esc(INFO.ab)}</div>`;$('#prox').textContent='Começar ▶'};
-const final=()=>{const top=L.length-1;$('#cena').innerHTML=`<div class="tit">${esc(INFO.t)}</div><div class="lista">${L.slice().reverse().map((x,i)=>`<div class="lin ${i===0&&QUAL!=='cb'?'top':''}" style="animation-delay:${i*.12}s"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>`;$('#prox').textContent='Fim ✓';confete(160)};
+const final=()=>{const top=L.length-1;$('#cena').innerHTML=`<div class="tit">${esc(INFO.t)}</div><div class="lista">${L.slice().reverse().map((x,i)=>`<div class="lin ${i===0&&QUAL!=='cb'?'top':''}" style="animation-delay:${i*.12}s"><b>${esc(x[0])}</b>${QUAL==='un'&&typeof UK!=='undefined'&&UK[parse(x).nome]?`<img src="arte/un/${UK[parse(x).nome][0]}.jpg" alt="">`:''}<span>${esc(QUAL==='un'?parse(x).nome:x[1])}</span></div>`).join('')}</div>`;$('#prox').textContent='Fim ✓';confete(160)};
 async function mostra(i){
   if(ocupado)return;ocupado=true;
   if(i<0){capa();ocupado=false;return}
@@ -110,7 +114,8 @@ let tm;const mctl=()=>{$('#ctl').classList.remove('some');clearTimeout(tm);tm=se
 let FASE=0,ABER={};
 const parse=x=>{const pos=parseInt(x[0])||0;const pts=(x[0].split('·')[1]||'').replace('🏆','').trim();const u=String(x[1]).trim();const m=u.match(/^(\S+)\s+(.*)$/);return {pos,pts,ic:m?m[1]:'🏅',nome:m?m[2]:u}};
 const porPos=p=>L.map(parse).find(o=>o.pos===p);
-function cartao(p,cls){const o=porPos(p);if(!o)return '';const ab=ABER[p];return `<div class="uc ${cls||''} ${ab?'aberta':''}" data-p="${p}" role="button" tabindex="0" aria-label="${p}º lugar">${ab?`<div class="lp">${p}º</div><div class="ui">${esc(o.ic)}</div><div class="un">${esc(o.nome)}</div><div class="up">${esc(o.pts)}</div>`:`<div class="lp">${p}º</div><div class="q">❓</div><div class="dica">toque para revelar</div>`}</div>`}
+const UK={Everest:['everest','#3d8bff'],Pantera:['pantera','#c9c9c9'],Panda:['panda','#43c25a'],'Gaviões':['gavioes','#f09a22'],Coala:['coala','#7cc4ae'],'Trovão':['trovao','#9b5cf0'],Raptors:['raptors','#ff3b30']};
+function cartao(p,cls){const o=porPos(p);if(!o)return '';const ab=ABER[p];const cor=UK[o.nome]?UK[o.nome][1]:'#f7c948';return `<div class="uc ${cls||''} ${ab?'aberta':''}" style="--uc:${cor}" data-p="${p}" role="button" tabindex="0" aria-label="${p}º lugar">${ab?`<div class="lp">${p}º</div>${UK[o.nome]?`<img class="uimg" src="arte/un/${UK[o.nome][0]}.jpg" alt="">`:`<div class="ui">${esc(o.ic)}</div>`}<div class="un">${esc(o.nome)}</div><div class="up">${esc(o.pts)}</div>`:`<div class="lp">${p}º</div><div class="q">❓</div><div class="dica">toque para revelar</div>`}</div>`}
 function telaUn(){
   if(FASE===0){$('#cena').innerHTML=`<div class="sub">Noite de Gala · Destaques do Ano</div><div class="tit">🏆 Melhor Unidade</div><div class="pos" style="color:var(--mut);font-family:Jost,sans-serif;font-weight:600">Os pontos do ano de cada unidade</div>`;$('#prox').textContent='Começar ▶';$('#ant').hidden=true;return}
   $('#ant').hidden=false;

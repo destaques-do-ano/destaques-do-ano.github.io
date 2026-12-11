@@ -67,6 +67,9 @@ body.sotel{overflow:hidden}
 .quem{font-size:clamp(1rem,2.8vmin,1.4rem);margin-top:4px;min-height:1.6em}
 .lider{display:flex;align-items:center;justify-content:center;gap:.35em;margin-top:6px;font-family:Cinzel,serif;font-weight:900;color:var(--gold);font-size:clamp(1.8rem,7vmin,4.2rem);line-height:1;text-shadow:0 0 30px #f7c94866}
 .lider .ic{font-size:1.5em;filter:drop-shadow(0 6px 16px #000)}
+.lider .ic img{width:1.6em;height:1.6em;object-fit:cover;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 24px #f7c94877;vertical-align:middle}
+.vendido .uni img{width:clamp(130px,30vmin,280px);height:clamp(130px,30vmin,280px);object-fit:cover;border-radius:22px;border:3px solid var(--gold);box-shadow:0 0 50px #f7c948aa}
+.uim{width:1.6em;height:1.6em;object-fit:cover;border-radius:6px;vertical-align:middle}
 .lider small{display:block;font:600 clamp(.8rem,2vmin,1.1rem) Jost,sans-serif;color:var(--mut);letter-spacing:.2em;text-transform:uppercase;text-shadow:none;margin-bottom:.2em}
 .lider.novo{animation:lpula .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes lpula{0%{transform:scale(.6);opacity:.2}100%{transform:scale(1);opacity:1}}
@@ -264,6 +267,8 @@ const CFG=window.VOTACAO||{};
 const KIDS=['Everest','Coala','Panda','Pantera','Gaviões','Raptors','Trovão'];
 const UICO={Everest:'🏔️',Coala:'🐨',Panda:'🐼',Pantera:'🐆','Gaviões':'🦅',Raptors:'🦖','Trovão':'⚡'};
 const un=k=>(UICO[k]||'')+' '+k;
+const UIMG={Everest:'everest',Pantera:'pantera',Panda:'panda','Gaviões':'gavioes',Coala:'coala','Trovão':'trovao',Raptors:'raptors'};
+const uimg=(k,cls)=>UIMG[k]?`<img class="${cls||'uim'}" src="arte/un/${UIMG[k]}.jpg" alt="">`:(UICO[k]||'');
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const MODO=location.hash==='#cel'?'cel':'adm';const SOTEL=location.hash==='#telao';
@@ -389,7 +394,7 @@ if(MODO==='cel'){
     tl.innerHTML=`<div class="k">Item ${S.itens.indexOf(it)+1} de ${S.itens.length}</div><div class="emo">${vd&&it.mis?esc(it.e):(it.mis?MISIMG:esc(it.e))}</div><h2>${esc(vd?it.n:pubN(it))}</h2>${vd&&it.mis?'<div class="min">❓ Era o prêmio misterioso!</div>':''}
       <div class="min">Lance mínimo: ${fmt(it.min)} Macakitos</div>
       <div class="lance"><small>${vd?'Arrematado por':'Lance atual'}</small><div class="v ${pulou?'pula':''}">${fmt(vd?vd.v:S.lance)}</div><div class="m">Macakitos</div></div>
-      ${vd?`<div class="lider"><span class="ic">${UICO[vd.k]||'🏆'}</span><span><small>Arrematado por</small>${esc(vd.k)}</span></div>`:S.quem?`<div class="lider ${LIDANT!==S.quem+S.lance?'novo':''}"><span class="ic">${UICO[S.quem]||'🙋'}</span><span><small>Último lance</small>${esc(S.quem)}</span></div>`:'<div class="quem">Qual unidade dá mais? 🙌</div>'}${!vd&&S.hist.length>1?`<div class="hist">${S.hist.slice(-4,-1).reverse().map(h=>`<span>${esc(un(h.k))} ${fmt(h.v)}</span>`).join('')}</div>`:''}`;
+      ${vd?`<div class="lider"><span class="ic">${uimg(vd.k,'x')||'🏆'}</span><span><small>Arrematado por</small>${esc(vd.k)}</span></div>`:S.quem?`<div class="lider ${LIDANT!==S.quem+S.lance?'novo':''}"><span class="ic">${uimg(S.quem,'x')||'🙋'}</span><span><small>Último lance</small>${esc(S.quem)}</span></div>`:'<div class="quem">Qual unidade dá mais? 🙌</div>'}${!vd&&S.hist.length>1?`<div class="hist">${S.hist.slice(-4,-1).reverse().map(h=>`<span>${esc(un(h.k))} ${fmt(h.v)}</span>`).join('')}</div>`:''}`;
   }
   const _tel=telao;telao=function(p){_tel(p);LIDANT=S.quem?S.quem+S.lance:''};
   /* painel */
@@ -400,7 +405,7 @@ if(MODO==='cel'){
     $('#mais').innerHTML=[50,100,250,500].map(v=>`<button class="btn ghost" data-m="${v}" type="button" ${vd||!it?'disabled':''}>+${fmt(v)}</button>`).join('')+`<button class="btn ghost" data-m="0" type="button" ${vd||!it?'disabled':''}>Mínimo</button>`;
     if(document.activeElement!==$('#lv')||+$('#lv').value!==S.lance&&!$('#lv').dataset.digitando)$('#lv').value=S.lance;
     {const foco=document.activeElement&&document.activeElement.dataset.ku;
-    if(!foco)$('#kids').innerHTML=KIDS.map(k=>{const s=saldo(k);const pode=s>=Math.max(S.lance,it?it.min:0);return `<div class="ku ${S.quem===k?'sel':''} ${pode&&!vd?'':'off'}"><div class="nm"><b style="font-size:1.25rem">${UICO[k]}</b> ${esc(k)}<small>${S.quem===k?'🏆 na frente':''}${VERSAL?' '+fmt(s):''}${pode?'':' sem saldo'}</small></div><input type="number" inputmode="numeric" data-ku="${esc(k)}" placeholder="lance" aria-label="Lance da unidade ${esc(k)}" ${vd||!it?'disabled':''}><button class="btn" type="button" data-kb="${esc(k)}" ${vd||!it?'disabled':''} aria-label="Registrar lance da ${esc(k)}">✔</button><div class="ad">${[50,100,250,500].map(v=>`<button class="btn" type="button" data-ka="${esc(k)}" data-kv="${v}" ${vd||!it?'disabled':''}>+${v}</button>`).join('')}</div></div>`}).join('');}
+    if(!foco)$('#kids').innerHTML=KIDS.map(k=>{const s=saldo(k);const pode=s>=Math.max(S.lance,it?it.min:0);return `<div class="ku ${S.quem===k?'sel':''} ${pode&&!vd?'':'off'}"><div class="nm">${uimg(k)} ${esc(k)}<small>${S.quem===k?'🏆 na frente':''}${VERSAL?' '+fmt(s):''}${pode?'':' sem saldo'}</small></div><input type="number" inputmode="numeric" data-ku="${esc(k)}" placeholder="lance" aria-label="Lance da unidade ${esc(k)}" ${vd||!it?'disabled':''}><button class="btn" type="button" data-kb="${esc(k)}" ${vd||!it?'disabled':''} aria-label="Registrar lance da ${esc(k)}">✔</button><div class="ad">${[50,100,250,500].map(v=>`<button class="btn" type="button" data-ka="${esc(k)}" data-kv="${v}" ${vd||!it?'disabled':''}>+${v}</button>`).join('')}</div></div>`}).join('');}
     $('#b-vende').disabled=!it||!!vd||!S.quem;$('#b-soma').disabled=!it||!!vd;$('#b-cont').disabled=!it||!!vd;
     if(!(document.activeElement&&document.activeElement.dataset.min))$('#itens').innerHTML=S.itens.map(i=>{const v=vendaDe(i.id);return `<div class="it ${i.id===S.cur?'cur':''}"><span class="e">${esc(i.e)}</span><div class="n">${esc(i.n)}${i.mis?' <span class="tag mis">❓ mistério</span>':''}<small>${v?'Vendido para '+esc(un(v.k))+' por '+fmt(v.v):`Lance inicial <input type="number" inputmode="numeric" data-min="${i.id}" value="${i.min}" aria-label="Lance inicial de ${esc(i.n)}" style="width:6.5em;min-height:32px;padding:4px 6px;text-align:right">`}</small></div>${v?'<span class="tag ok">vendido</span>':`<button class="btn ghost" data-pal="${i.id}" type="button" style="min-height:36px;padding:6px 10px">${i.id===S.cur?'No palco':'Levar ao palco'}</button>`}${v?'':`<button class="btn ghost" data-mis="${i.id}" type="button" title="Mistério" aria-label="${i.mis?'Tirar do mistério':'Deixar como mistério'}" style="min-height:36px;padding:6px 10px;${i.mis?'border-color:#7c3aed;background:#3a1d5a':''}">❓</button>`}${v?'':`<button class="btn ghost" data-del="${i.id}" type="button" aria-label="Apagar item" style="min-height:36px;padding:6px 10px">🗑️</button>`}</div>`}).join('');
     $('#b-ver').textContent=VERSAL?'🙈 Esconder saldos':'👁 Mostrar saldos';
@@ -435,7 +440,7 @@ if(MODO==='cel'){
   async function dou(){const c=$('#cont');for(const t of ['Dou-lhe uma…','Dou-lhe duas…','Dou-lhe três…']){c.innerHTML=`<span>${t}</span>`;tom(330+t.length*8,.12);await sleep(900)}c.innerHTML=''}
   async function vendeuAnim(a){
     const it=item(a.i)||{e:'🎁',n:'Item'};const vd=$('#vend');
-    $('#vendp').innerHTML=`<div class="uni">${UICO[a.k]||'🏆'}</div><div class="unin">${esc(a.k)}</div>${a.mis?'❓ O prêmio misterioso era…<br>':''}${esc(it.e)} <b>${esc(it.n)}</b> por <b>${fmt(a.v)}</b> Macakitos`;
+    $('#vendp').innerHTML=`<div class="uni">${uimg(a.k,'x')||'🏆'}</div><div class="unin">${esc(a.k)}</div>${a.mis?'❓ O prêmio misterioso era…<br>':''}${esc(it.e)} <b>${esc(it.n)}</b> por <b>${fmt(a.v)}</b> Macakitos`;
     vd.classList.add('on');tom(180,.25);setTimeout(()=>tom(180,.25),500);
     setTimeout(()=>{confetti(170,'canhao');setTimeout(()=>confetti(150),500)},450);
     await sleep(3800);vd.classList.remove('on');
