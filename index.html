@@ -487,7 +487,7 @@ function renderVote(i){
   const cats=EST.categorias;if(!cats.length){app.innerHTML=`${demoBanner()}<div class="card center"><h2>Ainda não tem destaques</h2><p class="mut">Volte daqui a pouco.</p><button class="btn ghost" onclick="sair()">Sair</button></div>`;return}
   IDX=Math.max(0,Math.min(i,cats.length-1));const c=cats[IDX];const mine=ME.votos[c.id]||[];const vagas=c.vagas||1;
   app.innerHTML=`${demoBanner()}
-  <div class="top"><div class="row" style="gap:8px;flex-wrap:nowrap"><img class="emb sm" src="arte/logo.png" alt="" onerror="this.remove()"><div class="hi">Olá, ${esc(ME.nome)}! 👋</div></div><button class="btn ghost sm" id="out">Sair</button></div>
+  <div class="top"><div class="row" style="gap:8px;flex-wrap:nowrap"><img class="emb sm" src="arte/logo.png" alt="" onerror="this.remove()"><div class="hi">Olá, ${esc(ME.nome)}! 👋</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><a class="btn ghost sm" href="leilao.html#cel" style="text-decoration:none">🔨 Leilão</a><button class="btn ghost sm" id="out">Sair</button></div></div>
   ${EST.aberta?'':`<div class="notice center">A votação foi <b>encerrada</b>. Seus votos estão salvos.</div>`}
   <div class="dots">${cats.map((x,j)=>`<button class="dot ${(ME.votos[x.id]||[]).length?'on':''} ${j===IDX?'cur':''}" data-i="${j}" aria-label="Destaque ${j+1}"></button>`).join('')}</div>
   <section class="card center">
@@ -557,7 +557,8 @@ function renderDone(){
   <div class="hero center"><img class="emb" src="arte/logo.png" alt="" onerror="this.remove()"><h1 class="gala" style="margin-top:8px">${feitos===cats.length?'Votou em tudo!':'Quase lá!'}</h1>
   <p class="mut">${feitos===cats.length?'Obrigado, '+esc(ME.nome)+'! Os vencedores serão revelados na festa.':'Você votou em '+feitos+' de '+cats.length+'. Toque num destaque para votar ou mudar.'}</p></div>
   <div class="peekwrap"><div class="card"><ul class="sum">${cats.map((c,i)=>{const n=nome(c);return `<li class="${n?'':'none'}" data-i="${i}"><span style="font-size:1.5rem">${ico(c.emoji)}</span><span>${esc(c.titulo)}</span><b>${n?esc(n):'sem voto'}</b></li>`}).join('')}</ul></div></div>
-  <div class="nav"><button class="btn ghost" id="back">◀ Revisar</button><button class="btn" id="out">Sair</button></div>`;
+  <div class="nav"><button class="btn ghost" id="back">◀ Revisar</button><button class="btn" id="out">Sair</button></div>
+  <p class="center" style="margin-top:12px"><a class="btn ghost" href="leilao.html#cel" style="text-decoration:none;display:inline-block">🔨 Leilão dos Macakitos</a></p>`;
   if(feitos===cats.length)confetti(160);
   app.querySelector('.sum').onclick=e=>{const li=e.target.closest('[data-i]');if(li)renderVote(+li.dataset.i)};
   $('#back').onclick=()=>renderVote(0);$('#out').onclick=sair;
@@ -579,14 +580,14 @@ async function act(fn,args,msg){try{const r=await rpc(fn,Object.assign({p_pass:P
 const linkVotar=()=>location.origin+location.pathname;
 
 function adminRender(){
-  const tabs=[['painel','📊 Painel'],['criancas','👧 Crianças'],['nomes','🔤 Nomes'],['cats','🏅 Destaques'],['palco','🎤 Palco']];
+  const tabs=[['painel','📊 Painel'],['criancas','👧 Crianças'],['nomes','🔤 Nomes'],['cats','🏅 Destaques'],['palco','🎤 Palco'],['leilao','🔨 Leilão'],['roteiro','📋 Roteiro']];
   app.innerHTML=`${demoBanner()}
   <div class="top"><div class="row" style="gap:10px;flex-wrap:nowrap"><img class="emb sm" src="arte/logo.png" alt="" onerror="this.remove()"><h1 class="gala" style="font-size:1.4rem">Administrador</h1></div><button class="btn ghost sm" id="sairadm">Sair</button></div>
   <div class="tabs">${tabs.map(t=>`<button class="tab ${TAB===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
   <div id="tabc"></div>`;
   $('#sairadm').onclick=()=>{ss.del('adm');AD=null;history.replaceState(null,'',location.pathname);location.reload()};
   app.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){TAB=b.dataset.t;EDIT=null;adminRender()}};
-  ({painel:tPainel,criancas:tCriancas,nomes:tNomes,cats:tCats,palco:tPalco})[TAB]();
+  ({painel:tPainel,criancas:tCriancas,nomes:tNomes,cats:tCats,palco:tPalco,leilao:tLeilao,roteiro:tRoteiro})[TAB]();
 }
 
 function tPainel(){
@@ -694,6 +695,8 @@ function nomesDesenha(){
 }
 
 /* ---- Palco: revelar os vencedores, um por vez ---- */
+function tLeilao(){$('#tabc').innerHTML=`<iframe src="leilao.html#adm" title="Leilão dos Macakitos" allow="fullscreen" allowfullscreen style="display:block;width:100%;height:calc(100dvh - 150px);min-height:560px;border:1px solid var(--line,#f7c94840);border-radius:14px;background:#0b0709"></iframe><p class="center mut" style="margin-top:8px"><small>Telão no projetor: abra o Telão e toque em ⛶ Tela cheia (ou ↗ Abrir em outra aba). Os lances feitos em qualquer aparelho com o admin aberto aparecem no telão em 1 segundo.</small></p>`}
+function tRoteiro(){$('#tabc').innerHTML=`<iframe src="roteiro.html" title="Roteiro da noite" style="display:block;width:100%;height:calc(100dvh - 150px);min-height:560px;border:1px solid var(--line,#f7c94840);border-radius:14px;background:#0b0709"></iframe>`}
 function tPalco(){
   const cats=AD.categorias;
   if(!cats.length){$('#tabc').innerHTML='<div class="card mut">Crie os destaques primeiro.</div>';return}

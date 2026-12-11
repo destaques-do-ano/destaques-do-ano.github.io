@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roteiro da Noite de Gala</title>
+<meta name="claude:search" content="Roteiro da Noite de Gala dos Destaques do Ano do clube, para consultar no tablet no dia: a ordem da noite com horários, do tapete vermelho ao Bom de Bíblia, com o momento atual destacado e cada parte marcada ao tocar. Visual de cerimônia de gala em preto, vinho e dourado.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cerimônia de gala do clube, para bater o olho no tablet com a sala cheia
+   IDEA: o programa impresso de uma premiação, numa linha do tempo dourada
+   PICTURE: a linha do tempo da noite, com o momento atual aceso
+   COLOUR/TYPE: preto e vinho, dourado; laranja do clube no destaque; Cinzel + Jost
+   LAYOUT: cabeçalho curto, linha do tempo em uma coluna larga, letra grande */
+:root{color-scheme:dark;--bg:#0b0709;--ink:#fff7e6;--mut:#cdbb98;--gold:#f7c948;--gold2:#ffe58a;--or:#ff7a00;--card:#170d10;--line:#f7c94838;--vinho:#5a0a14}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse 80% 40% at 50% 0,#3a0c15,transparent 70%),var(--bg);color:var(--ink);font:18px/1.45 Jost,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<style>
+.hd{text-align:center;padding:clamp(22px,4vw,40px) 18px 10px}
+.hd .k{letter-spacing:.3em;text-transform:uppercase;color:var(--mut);font-size:.8rem}
+.hd h1{margin:6px 0 4px;font-family:Cinzel,serif;font-weight:900;font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;color:var(--gold);text-shadow:0 0 30px #f7c94844}
+.hd .q{color:var(--ink);font-size:1.05rem}
+.hd .q b{color:var(--gold2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.9rem;background:#0008}
+.chip b{color:var(--gold)}
+.agora{position:sticky;top:0;z-index:5;margin:14px auto 0;max-width:880px;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#0b0709ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.agora .rel{font-family:Cinzel,serif;font-weight:700;font-size:1.5rem;color:var(--gold2);white-space:nowrap}
+.agora .tx{flex:1;font-size:.95rem;color:var(--mut)}.agora .tx b{color:var(--ink)}
+.agora button{border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer}
+</style>
+<header class="hd">
+  <div class="k">Clube Excelência da Criação</div>
+  <h1>Noite de Gala</h1>
+  <div class="q"><b>Sábado, 12 de dezembro · 18h</b> · Sede do clube · traje de gala</div>
+  <div class="chips">
+    <span class="chip">🎤 Apresentação: <b>Jonas e Duda</b></span>
+    <span class="chip">🔨 Leilão: <b>Dário</b></span>
+    <span class="chip">📸 Entrevistas: <b>4 meninas</b></span>
+    <span class="chip">🤝 Equipe: <b>Vini, Renato, Camargo, Duda e Dário</b></span>
+  </div>
+</header>
+<div class="agora" id="agora" aria-live="polite"><span class="rel" id="rel">--:--</span><span class="tx" id="atx"></span><button type="button" id="tranca" title="Trancar resultados">🔒</button><button type="button" id="zera">Desmarcar tudo</button></div>
+
+<style>
+.lin{max-width:880px;margin:0 auto;padding:18px max(4vw,14px) 60px;position:relative}
+.lin::before{content:"";position:absolute;left:calc(max(4vw,14px) + 86px);top:22px;bottom:70px;width:2px;background:linear-gradient(var(--gold),#f7c94822)}
+.it{position:relative;display:grid;grid-template-columns:76px 1fr;gap:0 26px;align-items:start;margin-bottom:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.it .h{font-family:Cinzel,serif;font-weight:700;color:var(--gold);text-align:right;padding-top:14px;white-space:nowrap;font-size:1.05rem}
+.it .c{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px 12px 18px;transition:opacity .25s,border-color .25s}
+.it .c::before{content:"";position:absolute;left:-23px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
+.it .t{font-weight:700;font-size:1.15rem;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.it .t .e{font-size:1.3rem}
+.it .d{color:var(--mut);font-size:.98rem;margin-top:2px}
+.it .d b{color:var(--ink)}
+.tag{font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;letter-spacing:.04em}
+.tag.conf{background:#ff7a0022;color:#ffb37a;border:1px solid #ff7a0055}
+.tag.quem{background:#f7c94818;color:var(--gold);border:1px solid var(--line)}
+.it.prem .c{border-color:#f7c94880;background:linear-gradient(120deg,#2a1a08,var(--card) 60%)}
+.it.video .c{border-style:dashed}
+.it.pausa .c{background:linear-gradient(120deg,#3a1a06,var(--card) 60%);border-color:#ff7a0066}
+.it.final .c{border:2px solid var(--gold);background:radial-gradient(ellipse at 0 0,#4a3208,var(--card) 70%);box-shadow:0 0 30px #f7c94830}
+.it.final .t{font-family:Cinzel,serif;color:var(--gold2);font-size:1.3rem}
+.it.agoraOn .c{border-color:var(--or);box-shadow:0 0 0 2px #ff7a0066,0 0 24px #ff7a0033}
+.it.agoraOn .c::before{background:var(--or);border-color:var(--or);box-shadow:0 0 12px var(--or)}
+.it.feito .c{opacity:.42}.it.feito .c::before{background:var(--gold)}
+.it.feito .t::after{content:"✓ feito";font-size:.75rem;color:#7ee2b0;font-weight:600}
+.rv{margin-top:10px}.rvb{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--gold);background:#000;color:var(--gold);font-weight:700;cursor:pointer;font-size:1rem}
+.rvl{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.rvl li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:#0008;border:1px solid var(--line);animation:surge .4s ease-out}.rvl li span{color:var(--mut)}.rvl li b{color:var(--ink)}
+.rvl li.top{border:2px solid var(--gold);background:linear-gradient(90deg,#4a3208,#0008)}.rvl li.top b{color:var(--gold2);font-family:Cinzel,serif;font-size:1.15rem}
+@keyframes surge{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sdlg{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px}
+.sdlg[hidden]{display:none}
+.sbox{width:min(340px,100%);background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:20px;text-align:center;display:grid;gap:10px}
+.sbox b{font-family:Cinzel,serif;color:var(--gold);font-size:1.2rem}
+.sbox input{min-height:52px;border-radius:12px;border:1px solid var(--line);background:#000;color:var(--ink);font-size:1.6rem;text-align:center;letter-spacing:.3em}
+.smsg{color:#ff8a8a;min-height:1.3em}.sbt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbt button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.sbt #sok{background:linear-gradient(#ffe58a,#e2b53a);color:#2a1a00;border:0;font-weight:700}
+.pend{max-width:880px;margin:0 auto 50px;padding:0 max(4vw,14px)}
+.pend .box{border:1px dashed #ff7a0077;border-radius:16px;padding:14px 18px;background:#1a0e06}
+.pend h2{margin:0 0 6px;font-family:Cinzel,serif;color:#ffb37a;font-size:1.1rem}
+.pend ul{margin:0;padding-left:20px;color:var(--mut)}.pend li{margin:3px 0}
+@media(max-width:520px){.lin::before{left:calc(max(4vw,14px) + 66px)}.it{grid-template-columns:58px 1fr;gap:0 22px}.it .h{font-size:.9rem}.it .c::before{left:-19px}}
+</style>
+<main class="lin" id="lin"></main>
+<div id="senha" class="sdlg" hidden role="dialog" aria-modal="true" aria-label="Senha"><div class="sbox"><div style="font-size:2rem">🔒</div><b>Resultados secretos</b><input id="sp" type="password" inputmode="numeric" autocomplete="off" placeholder="Senha" aria-label="Senha"><div id="sm" class="smsg" role="alert"></div><div class="sbt"><button type="button" id="sno">Cancelar</button><button type="button" id="sok">Abrir</button></div></div></div>
+<section class="pend"><div class="box"><h2>Ainda a confirmar</h2><ul>
+<li>Classe bíblica: os nomes de 10, 12 e 14 anos</li>
+<li>Quantos vídeos de unidade chegam (são 7 unidades; a ordem tem 5 lugares)</li>
+<li>Quem faz a oração de abertura e se tem oração no encerramento</li>
+<li>O vídeo de abertura</li>
+</ul></div></section>
+
+<script>
+{
+const R=[
+ {h:'17:30',e:'🔧',t:'Equipe chega',d:'Testar telão, som, os vídeos e o app (Painel aberto, votação fechada).',q:'Vini, Renato, Camargo, Duda e Dário'},
+ {h:'18:00',e:'📸',t:'Chegada, tapete vermelho e fotos',d:'As <b>4 meninas</b> fazem as entrevistas na chegada.'},
+ {h:'18:30',e:'🎬',t:'Vídeo de abertura',d:'Vídeo ainda em produção. ~5 min.',conf:1,k:'video'},
+ {h:'18:35',e:'🎤',t:'Boas-vindas',d:'Jonas abre a noite.',q:'Jonas'},
+ {h:'18:40',e:'📖',t:'Melhores da classe bíblica (10 a 15 anos)',d:'Um por idade, dos 10 aos 15 anos. Faltam os de 10, 12 e 14 anos. ~10 min.',conf:1,k:'prem',rev:'cb'},
+ {h:'18:50',e:'🎬',t:'Vídeo dos desbravadores',d:'3 a 5 min.',k:'video'},
+ {h:'18:55',e:'🏆',t:'Destaques do Ano',d:'Os 10 destaques da votação, no Palco do app. ~25 min.',k:'prem'},
+ {h:'19:20',e:'🎬',t:'2 vídeos das unidades',d:'3 a 5 min cada, ~10 min.',k:'video'},
+ {h:'19:30',e:'🎖️',t:'Melhores Conselheiros e Capitães',d:'3 de cada, pela votação. ~15 min.',k:'prem'},
+ {h:'19:45',e:'🍽️',t:'Intervalo: liberar a comida',d:'~25 min. Aproveitar para preparar o telão.',k:'pausa'},
+ {h:'20:10',e:'🎬',t:'2 vídeos das unidades',d:'3 a 5 min cada, ~10 min.',k:'video'},
+ {h:'20:20',e:'📖',t:'Bom de Bíblia',d:'<b>5 ganhadores.</b> Prêmios: 1º <b>notebook</b> 💻 · 2º <b>mochila</b> 🎒 · 3º <b>barraca</b> 🏕️ · 4º e 5º <b>vale de R$ 100</b>. ~15 min.',k:'prem',rev:'bb'},
+ {h:'20:35',e:'🎬',t:'1 vídeo de unidade',d:'3 a 5 min.',k:'video'},
+ {h:'20:40',e:'🏕️',t:'Melhor Unidade: anúncio dos pontos',d:'Revelar os pontos do ano de cada unidade, do 7º ao 1º. <b>Segredo até este momento.</b> ~10 min.',k:'prem',rev:'un'},
+ {h:'20:50',e:'🔨',t:'Leilão dos Macakitos',d:'Jonas apresenta o <b>Dário</b>. Os pontos que acabaram de ser revelados viram o dinheiro de cada unidade. ~1 hora (dá para encurtar para 45 min).',q:'Dário',k:'final'},
+ {h:'21:50',e:'🙏',t:'Encerramento',d:'Agradecimentos e despedida. Fim previsto por volta das 22h.',q:'Jonas e Duda'}
+];
+const KEY='galaRoteiroFeitos1';let F={};try{F=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(F))}catch(e){}};
+const lin=document.getElementById('lin');
+lin.innerHTML=R.map((r,i)=>`<div class="it ${r.k||''}" data-i="${i}" role="button" tabindex="0" aria-label="${r.h} ${r.t}"><div class="h">${r.h.replace(':','h')}</div><div class="c"><div class="t"><span class="e">${r.e}</span>${r.t}${r.q?`<span class="tag quem">${r.q}</span>`:''}${r.conf?'<span class="tag conf">a confirmar</span>':''}</div>${r.d?`<div class="d">${r.d}</div>`:''}${r.rev?`<div class="rv" data-r="${i}"><ol class="rvl"></ol><button type="button" class="rvb"></button></div>`:''}</div></div>`).join('');
+const els=[...lin.querySelectorAll('.it')];
+function pinta(){
+  const now=new Date();const hm=now.getHours()*60+now.getMinutes();
+  const mins=R.map(r=>{const [a,b]=r.h.split(':').map(Number);return a*60+b});
+  let cur=-1;const dia=now.getFullYear()===2026&&now.getMonth()===11&&now.getDate()===12;
+  if(dia)for(let i=0;i<R.length;i++)if(hm>=mins[i])cur=i;
+  els.forEach((el,i)=>{el.classList.toggle('feito',!!F[i]);el.classList.toggle('agoraOn',i===cur)});
+  document.getElementById('rel').textContent=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const prox=R.findIndex((r,i)=>!F[i]);
+  document.getElementById('atx').innerHTML=cur>=0?'Agora: <b>'+R[cur].t+'</b>':prox>=0?'Próximo: <b>'+R[prox].h.replace(':','h')+' · '+R[prox].t+'</b>':'<b>Noite concluída! 🎉</b>';
+}
+const REV={};let D=null;
+async function abre(p){if(p!=='11092')return null;const C=window.VOTACAO||{};let a=null;try{a=sessionStorage.getItem('adm')}catch(e){}if(!a||!C.URL)return 'adm';
+  try{const r=await fetch(C.URL+'/rest/v1/rpc/adm_gala_segredos',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.KEY,Authorization:'Bearer '+C.KEY},body:JSON.stringify({p_pass:a})});if(!r.ok)return 'adm';return await r.json()}catch(e){return 'net'}}
+const LEN={bb:5,un:7};const NOME={bb:'lugar',un:'lugar'};
+function rv(i){const box=lin.querySelector(`.rv[data-r="${i}"]`);if(!box)return;const key=R[i].rev,n=REV[i]||0;if(!D){box.querySelector('.rvl').innerHTML='';box.querySelector('.rvb').textContent='🔒 Toque para revelar (precisa da senha)';return}const L=D[key];
+  box.querySelector('.rvl').innerHTML=L.slice(0,n).map(([p,nm],k)=>`<li class="${k===L.length-1&&key!=='cb'?'top':''}"><span>${p}</span><b>${nm}</b></li>`).join('');
+  box.querySelector('.rvb').textContent=n<L.length?'🔒 Toque para revelar: '+L[n][0]:'🙈 Esconder de novo'}
+R.forEach((r,i)=>r.rev&&rv(i));
+const dlg=document.getElementById('senha'),inp=document.getElementById('sp'),msg=document.getElementById('sm');let alvo=-1;
+function pedeSenha(i){alvo=i;inp.value='';msg.textContent='';dlg.hidden=false;setTimeout(()=>inp.focus(),50)}
+document.getElementById('sok').onclick=async()=>{msg.textContent='Abrindo…';const d=await abre(inp.value.trim());if(d==='adm'){msg.textContent='Entre no administrador do app primeiro.';return}if(d==='net'){msg.textContent='Sem internet. Tente de novo.';return}if(!d){msg.textContent='Senha errada';inp.value='';inp.focus();return}msg.textContent='';D=d;dlg.hidden=true;R.forEach((r,i)=>r.rev&&rv(i));if(alvo>=0){REV[alvo]=1;rv(alvo)}};
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('sok').click()});
+document.getElementById('sno').onclick=()=>{dlg.hidden=true};
+document.getElementById('tranca').onclick=()=>{D=null;for(const k in REV)REV[k]=0;R.forEach((r,i)=>r.rev&&rv(i))};
+lin.addEventListener('click',e=>{const b=e.target.closest('.rvb');if(b){e.stopPropagation();const i=+b.parentNode.dataset.r;if(!D){pedeSenha(i);return}const L=D[R[i].rev];REV[i]=(REV[i]||0)<L.length?(REV[i]||0)+1:0;rv(i);return}const it=e.target.closest('.it');if(!it)return;const i=+it.dataset.i;F[i]=!F[i];salva();pinta()});
+lin.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const it=e.target.closest('.it');if(it){e.preventDefault();it.click()}}});
+document.getElementById('zera').onclick=()=>{F={};salva();pinta()};
+pinta();setInterval(pinta,30000);
+}
+</script>
+</body>
+</html>

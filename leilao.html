@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leilão dos Macakitos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festa do clube, teatro de gala, divertido para crianças
+   IDEA: o palco do Destaques do Ano virando casa de leilão, com martelo e lance subindo
+   PICTURE: telão com o item, o lance gigante em dourado e a plateia embaixo
+   COLOUR/TYPE: veludo vermelho, preto, dourado, acento laranja do clube; Cinzel + Jost
+   LAYOUT: abas no topo (Telão, Leiloeiro, Celular), cada uma uma tela inteira */
+:root{color-scheme:dark;--bg:#0b0709;--ink:#fff7e6;--mut:#d9c9a8;--gold:#f7c948;--gold2:#ffe58a;--or:#ff7a00;--card:#1a1013;--line:#f7c94840;--red:#7a0d1b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;gap:6px;align-items:center;padding:10px max(3vw,12px);background:#0b0709ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top b{font-family:Cinzel,serif;color:var(--gold);letter-spacing:.06em;margin-right:auto;font-size:1.05rem}
+.tab{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer;min-height:44px}
+.tab[aria-selected=true]{background:var(--gold);color:#2a1a00;border-color:var(--gold);font-weight:700}
+.nota{font-size:13px;color:var(--mut);text-align:center;padding:6px 12px;background:#2a1a0a;border-bottom:1px solid var(--line)}
+</style>
+<div class="nota" id="nota" hidden></div>
+<nav class="top" role="tablist"><b>🔨 Leilão dos Macakitos</b>
+<button class="tab" role="tab" data-v="telao" aria-selected="true">🎤 Telão</button>
+<button class="tab" role="tab" data-v="painel" aria-selected="false">🧑‍⚖️ Leiloeiro</button>
+<button class="tab" type="button" id="fsb" style="border-style:dashed">⛶ Tela cheia</button>
+<a class="tab" id="nova" href="leilao.html#adm" target="_blank" style="text-decoration:none" hidden>↗ Abrir em outra aba</a>
+</nav>
+
+<style>
+.palco{position:relative;min-height:calc(100dvh - 110px);overflow:hidden;background:radial-gradient(ellipse 55% 60% at 50% 42%,#2d1c0a,#0b0709 80%);display:flex;align-items:center;justify-content:center;text-align:center}
+.palco .cv{position:absolute;top:0;bottom:0;width:13%;background:url(arte/cortina.jpg) center/cover,#5a0a14;box-shadow:inset 0 0 50px #000c;z-index:2}
+.palco .cv.l{left:0}.palco .cv.r{right:0;transform:scaleX(-1)}
+.palco .bam{position:absolute;top:-2px;left:0;right:0;height:clamp(54px,11vw,110px);background:url(arte/bambolim.png) center top/100% 100% no-repeat;z-index:3}
+.palco .pl{position:absolute;left:0;right:0;bottom:0;height:clamp(60px,13vh,120px);background:url(arte/plateia.webp) center bottom/auto 100% repeat-x;z-index:3}
+.palco .luz{position:absolute;top:-10%;width:60vmax;height:140%;opacity:.8;background:conic-gradient(from 168deg at 50% 0,transparent 0deg,#ffe8a640 10deg,#fff3c266 12deg,#ffe8a640 14deg,transparent 24deg);filter:blur(6px);z-index:1;animation:varre 4s ease-in-out infinite alternate}
+.palco .luz.a{left:-25vmax}.palco .luz.b{right:-25vmax;animation-direction:alternate-reverse}
+@keyframes varre{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.tl{position:relative;z-index:4;padding:clamp(70px,12vw,120px) 16% clamp(80px,15vh,140px);display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.tl .k{font-size:clamp(.8rem,2vmin,1rem);letter-spacing:.24em;text-transform:uppercase;color:var(--mut)}
+.misimg{width:clamp(170px,34vmin,330px);height:auto;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 70%);mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 70%)}
+.it .e img{width:34px;height:34px;border-radius:6px;vertical-align:middle}
+.tag.mis{background:#3a1d5a;color:#e9d5ff;border-color:#7c3aed}
+.tl .emo{font-size:clamp(3.4rem,13vmin,7rem);line-height:1;filter:drop-shadow(0 6px 18px #000)}
+.tl h2{margin:0;font-family:Cinzel,serif;font-size:clamp(1.8rem,6.5vmin,4rem);line-height:1.05;color:var(--gold);text-wrap:balance;text-shadow:0 0 24px #f7c94866}
+.tl .min{color:var(--mut);font-size:clamp(.9rem,2.4vmin,1.2rem)}
+.lance{margin-top:10px;padding:10px 26px;border:2px solid var(--gold);border-radius:18px;background:#000a;box-shadow:0 0 30px #f7c94833}
+.lance small{display:block;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);font-size:.75rem}
+.lance .v{font-family:Cinzel,serif;font-weight:900;font-size:clamp(2.2rem,9vmin,5.4rem);line-height:1;color:var(--gold2);white-space:nowrap}
+.lance .v.pula{animation:pula .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pula{0%{transform:scale(1.25);color:#fff}100%{transform:none}}
+.lance .m{font-size:clamp(.9rem,2.4vmin,1.2rem);color:var(--or);font-weight:700}
+.quem{font-size:clamp(1rem,2.8vmin,1.4rem);margin-top:4px;min-height:1.6em}
+.vendido{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle,#2a1500ee,#000e 70%);opacity:0;pointer-events:none;transition:opacity .3s;padding:20px}
+.vendido.on{opacity:1}
+.vendido .carimbo{font-family:Cinzel,serif;font-weight:900;font-size:clamp(2.6rem,12vmin,7rem);color:var(--or);border:6px solid var(--or);border-radius:16px;padding:0 .3em;transform:rotate(-8deg) scale(2);opacity:0;text-shadow:0 0 30px #ff7a0088}
+.vendido.on .carimbo{animation:carimba .5s cubic-bezier(.2,1.5,.4,1) .15s forwards}
+@keyframes carimba{to{transform:rotate(-8deg) scale(1);opacity:1}}
+.vendido .p{font-size:clamp(1.1rem,3.4vmin,1.8rem)}.vendido .p b{color:var(--gold)}
+.martelo{font-size:clamp(3rem,10vmin,6rem);transform-origin:80% 80%}
+.vendido.on .martelo{animation:bate .5s ease-in 2}
+@keyframes bate{0%{transform:rotate(-40deg)}60%{transform:rotate(10deg)}100%{transform:rotate(-40deg)}}
+.contagem{position:absolute;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.contagem span{font-family:Cinzel,serif;font-weight:900;font-size:clamp(2rem,9vmin,5rem);color:#fff;text-shadow:0 0 30px #f7c948,0 6px 0 #6b4a00;animation:zoom .9s ease-out forwards}
+@keyframes zoom{0%{transform:scale(2.2);opacity:0}25%{opacity:1}100%{transform:scale(1);opacity:0}}
+.espera h2{color:var(--ink)}
+.hist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;opacity:.75;font-size:clamp(.8rem,2vmin,1rem)}.hist span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:#0008}
+</style>
+<section id="v-telao" class="palco" aria-label="Telão">
+  <div class="luz a"></div><div class="luz b"></div><div class="cv l"></div><div class="cv r"></div><div class="bam"></div><div class="pl"></div>
+  <div class="tl" id="tl"></div>
+  <div class="contagem" id="cont"></div>
+  <div class="vendido" id="vend"><div class="martelo">🔨</div><div class="carimbo">VENDIDO!</div><div class="p" id="vendp"></div></div>
+</section>
+
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,28px) max(4vw,14px) 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h3{margin:0 0 10px;font-family:Cinzel,serif;color:var(--gold);font-size:1.15rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:700;background:linear-gradient(#ffe58a,#e2b53a);color:#2a1a00}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.or{background:linear-gradient(#ff9b26,#e85d04);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.big{width:100%;font-size:1.15rem;padding:14px}
+input[type=text],input[type=number],input[type=search],select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0b0709;color:var(--ink);padding:8px 12px;font-size:16px}
+label.f{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}
+.atual{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:#000;border:1px solid var(--line)}
+.atual .e{font-size:2.4rem}.atual b{font-family:Cinzel,serif;color:var(--gold);font-size:1.2rem;display:block}
+.big-v{font-family:Cinzel,serif;font-weight:900;font-size:clamp(1.8rem,6vw,2.6rem);color:var(--gold2);text-align:center;margin:10px 0 4px;white-space:nowrap}
+.mais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mais .btn{padding:8px 4px;font-size:.95rem}
+.kids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+@media(max-width:380px){.kids{grid-template-columns:minmax(0,1fr)}}
+.kid{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:#0b0709;color:var(--ink);border-radius:12px;padding:10px 12px;min-height:44px;cursor:pointer}
+.kid small{color:var(--mut);white-space:nowrap}
+.kid.sel{border-color:var(--gold);background:#2a1a0a;box-shadow:0 0 0 2px #f7c94855 inset}
+.kid:disabled{opacity:.38;cursor:not-allowed}
+.itens{display:grid;gap:6px}
+.it{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#0b0709}
+.it .e{font-size:1.5rem;flex:none}.it .n{flex:1;min-width:0;line-height:1.25}.it .btn{flex:none;white-space:nowrap;font-size:.85rem}.it .n small{display:block;color:var(--mut)}
+.it.cur{border-color:var(--gold)}
+.tag{font-size:.75rem;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.tag.ok{background:#3ecf8e22;color:#7ee2b0}.tag.wait{background:#f7c94822;color:var(--gold)}
+.mut{color:var(--mut)}.err{color:#ff8a8a;min-height:1.4em;font-size:.95rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td,th{padding:7px 6px;border-bottom:1px solid #f7c94820;text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+</style>
+<section id="v-painel" class="wrap" hidden aria-label="Painel do leiloeiro">
+  <div class="grid">
+    <div class="card">
+      <h3>🔨 No palco agora</h3>
+      <div id="atual"></div>
+      <div class="big-v" id="pv">0</div>
+      <div class="center mut" style="text-align:center;margin-bottom:8px">Macakitos · lance atual</div>
+      <div class="mais" id="mais"></div>
+      <label class="f" for="soma">➕ Somar ao lance <span class="mut">(gritaram "mais 30"? digite 30)</span></label>
+      <div class="row" style="flex-wrap:nowrap"><input type="number" id="soma" inputmode="numeric" min="1" placeholder="Quanto somar" style="flex:1;min-width:0;font-size:1.3rem"><button class="btn" id="b-soma" type="button" style="white-space:nowrap">➕ Somar</button></div>
+      <label class="f" for="lv">Ou digite o lance total</label>
+      <input type="number" id="lv" inputmode="numeric" min="0" step="50">
+      <label class="f">Qual unidade deu esse lance? <span class="mut">(toque na unidade que gritou)</span></label>
+      <div class="kids" id="kids"></div>
+      <div class="err" id="perr" role="alert"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn ghost" id="b-cont" type="button" style="flex:1">⏳ Dou-lhe uma, duas…</button>
+        <button class="btn or" id="b-vende" type="button" style="flex:1.4">🔨 Bater o martelo</button>
+      </div>
+    </div>
+    <div style="display:grid;gap:16px">
+      <div class="card">
+        <h3>📦 Itens do leilão</h3>
+        <div class="itens" id="itens"></div>
+        <div class="row" style="margin-top:10px">
+          <input type="text" id="ni" placeholder="Novo item" style="flex:2;min-width:160px">
+          <input type="number" id="nm" placeholder="Lance inicial" style="flex:1;min-width:110px" inputmode="numeric">
+          <label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="nmis" style="width:22px;height:22px"> ❓ Mistério</label>
+          <button class="btn" id="b-add" type="button">+ Adicionar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🔑 Senha do dia para as unidades</h3>
+        <div id="sdia"></div>
+      </div>
+      <div class="card">
+        <h3>💰 Saldos <button class="btn ghost" id="b-ver" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem;float:right">👁 Mostrar saldos</button></h3>
+        <div class="mut" style="font-size:.9rem;margin-bottom:6px">O saldo de cada unidade são os pontos do ano. Fica escondido aqui até você tocar em "Mostrar saldos". O telão nunca mostra saldo.</div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="b-desf" type="button">↩️ Desfazer última venda</button><button class="btn ghost" id="b-zera" type="button">🧹 Recomeçar leilão</button></div>
+        <div style="margin-top:10px;max-height:320px;overflow:auto"><table><thead><tr><th>Unidade</th><th class="n">Começa com</th><th class="n">Gastou</th><th class="n">Saldo</th></tr></thead><tbody id="tab"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.celw{display:flex;justify-content:center;padding:clamp(16px,4vw,40px) 14px 60px}
+.fone{width:min(420px,100%);border-radius:24px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 0,#3a1a10,#0b0709 70%);box-shadow:0 20px 60px #000c;padding:22px 18px 26px;min-height:640px}
+.fone .hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.fone .hd img{height:38px}
+.carteira{border-radius:22px;padding:20px 96px 20px 16px;text-align:left;background:radial-gradient(ellipse 80% 120% at 85% 20%,#5a0f1c,#1a0508 70%);color:#fff;border:2px solid #d4a017;box-shadow:0 10px 30px #0008,inset 0 0 30px #d4a01722;position:relative;overflow:hidden}
+.carteira .v{color:#ffd76a;text-shadow:0 2px 12px #d4a01788}
+.carteira::after{content:"";position:absolute;right:6px;bottom:-6px;width:84px;height:100%;background:url(arte/estatueta.png) center bottom/contain no-repeat;filter:drop-shadow(0 4px 10px #000)}
+.carteira small{letter-spacing:.2em;text-transform:uppercase;font-size:.72rem;opacity:.9}
+.carteira .v{font-family:Cinzel,serif;font-weight:900;font-size:2.4rem;line-height:1.1;white-space:nowrap}
+.barra{height:10px;border-radius:99px;background:#0005;margin-top:10px;overflow:hidden}.barra i{display:block;height:100%;background:#ffe58a}
+.arr{margin-top:16px}
+.arr h4{margin:0 0 8px;font-family:Cinzel,serif;color:var(--gold)}
+.arr .it{background:#00000055}
+.vazio{color:var(--mut);text-align:center;padding:16px;border:1px dashed var(--line);border-radius:14px}
+.ola{margin:-4px 0 12px;font-size:1rem}.ola small{color:var(--mut)}
+.lb{margin-top:12px;display:grid;gap:8px}.lb .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lb .g .btn{padding:8px 4px;font-size:.95rem}.lb .r{display:flex;gap:6px}.lb .r input{flex:1}.lb .msg{text-align:center;font-weight:600;min-height:1.4em}.lb .msg.ok{color:#7ee2b0}.lb .msg.no{color:#ff8a8a}
+.agora{margin-top:16px;padding:12px;border-radius:14px;border:1px solid var(--gold);background:#000a;text-align:center}
+.agora b{color:var(--gold)}
+</style>
+<section id="v-cel" class="celw" hidden aria-label="Celular do conselheiro">
+  <div class="fone">
+    <div class="hd"><img src="arte/logo.png" alt=""><div style="flex:1"><b style="font-family:Cinzel,serif;color:var(--gold)">Leilão dos Macakitos</b><div class="mut" style="font-size:.85rem" id="cnome"></div></div><a href="./" class="btn ghost" style="min-height:36px;padding:6px 10px;text-decoration:none;font-size:.85rem">← Voltar</a></div>
+    <div id="ctrava" class="agora" hidden></div>
+    <div id="cconteudo" hidden>
+    <div class="ola" id="ola"></div>
+    <div class="carteira"><small id="ct">Saldo da unidade</small><div class="v" id="cv">0</div><div>Macakitos</div><div class="barra"><i id="cb"></i></div><small id="cs" style="letter-spacing:0;text-transform:none"></small></div>
+    <div class="agora" id="cag"></div>
+    <div class="lb" id="clb"></div>
+    <div class="arr"><h4>🏆 Arremates da unidade</h4><div id="carr"></div></div>
+    </div>
+  </div>
+</section>
+
+
+
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40"></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fmt=n=>Number(n||0).toLocaleString('pt-BR');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG=window.VOTACAO||{};
+const KIDS=['Everest','Coala','Panda','Pantera','Gaviões','Raptors','Trovão'];
+const UICO={Everest:'🏔️',Coala:'🐨',Panda:'🐼',Pantera:'🐆','Gaviões':'🦅',Raptors:'🦖','Trovão':'⚡'};
+const un=k=>(UICO[k]||'')+' '+k;
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const MODO=location.hash==='#cel'?'cel':'adm';
+const NOTA=(t)=>{const n=$('#nota');n.hidden=!t;n.textContent=t||''};
+
+async function rpc(fn,args){
+  if(!(CFG.URL&&CFG.KEY))throw new Error('App sem servidor configurado');
+  let r;
+  try{r=await fetch(CFG.URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.KEY,Authorization:'Bearer '+CFG.KEY},body:JSON.stringify(args||{})})}
+  catch(e){throw new Error('Sem internet')}
+  const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){j=t}
+  if(!r.ok)throw new Error((j&&j.message)||'Algo deu errado');
+  return j;
+}
+
+/* confete e som */
+const fx=$('#fx'),cx=fx.getContext('2d');let parts=[],raf=0;
+/* som simples */
+let AC=null;function tom(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+/* confete nas cores do clube */
+const fit=()=>{const d=devicePixelRatio||1;fx.width=innerWidth*d;fx.height=innerHeight*d};fit();addEventListener('resize',fit);
+const CORES=['#ff7a00','#ff9b26','#e85d04','#ffb347','#111111','#1a1a1a','#f7c948'];
+function confetti(n,modo){const d=devicePixelRatio||1,W=fx.width,H=fx.height;for(let i=0;i<n;i++){const c=CORES[i%CORES.length];let x,y,vx,vy;
+  if(modo==='canhao'){const e=i%2===0;x=e?-10*d:W+10*d;y=H*(.78+Math.random()*.15);vx=(e?1:-1)*(4+Math.random()*9)*d;vy=-(11+Math.random()*9)*d}else{x=Math.random()*W;y=-(20+Math.random()*H*.35)*d;vx=(Math.random()-.5)*2*d;vy=(1+Math.random()*2)*d}
+  parts.push({c,x,y,vx,vy,w:(7+Math.random()*7)*d,h:(10+Math.random()*9)*d,r:Math.random()*6.28,vr:(Math.random()-.5)*.12,g:Math.random()*6.28,vg:.08+Math.random()*.16,f:Math.random()*6.28,vf:.02+Math.random()*.03,am:(.4+Math.random()*1.1)*d,esc:/^#1/.test(c)})}
+  if(!raf)raf=requestAnimationFrame(loop)}
+function loop(){const d=devicePixelRatio||1;cx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.y<fx.height+80*d);
+  for(const p of parts){p.vx*=.985;p.vy=Math.min(p.vy*.99+.07*d,2.6*d);p.f+=p.vf;p.x+=p.vx+Math.sin(p.f)*p.am;p.y+=p.vy;p.r+=p.vr;p.g+=p.vg;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);const k=Math.cos(p.g);cx.scale(1,Math.max(.08,Math.abs(k)));cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    if(p.esc){cx.strokeStyle='#f7c948';cx.lineWidth=1.2*d;cx.strokeRect(-p.w/2,-p.h/2,p.w,p.h)}cx.restore()}
+  raf=parts.length?requestAnimationFrame(loop):0}
+
+if(MODO==='cel'){
+/* ================= CELULAR DA CRIANÇA ================= */
+  document.querySelector('nav.top').hidden=true;
+  ['telao','painel'].forEach(v=>$('#v-'+v).hidden=true);$('#v-cel').hidden=false;
+  let ME=null;try{ME=JSON.parse(ss.get('me')||'null')}catch(e){}
+  const trava=$('#ctrava'),cont=$('#cconteudo');
+  const mostra=(html)=>{trava.innerHTML=html;trava.hidden=false;cont.hidden=true};
+  if(!ME){mostra('🔒 Entre no app com o seu nome e PIN primeiro.<br><a class="btn" href="./" style="display:inline-block;margin-top:12px;text-decoration:none">Ir para o app</a>')}
+  else{
+    $('#cnome').textContent='Olá, '+ME.nome+'!';
+    let T=null,ULT=null;
+    const pede=(msg)=>{mostra(`<div style="font-size:2rem">🔒</div><b>O leilão está trancado</b><div class="mut" style="margin:6px 0 10px">Digite a senha que o diretor vai falar na hora.</div>
+      <input type="password" id="csen" autocomplete="off" placeholder="Senha" style="text-align:center;font-size:1.2rem"><button class="btn big" id="cok" type="button" style="margin-top:10px">🔓 Abrir</button><div class="err" id="cerr">${esc(msg||'')}</div>`);
+      const go=()=>{const v=$('#csen').value.trim();if(!v){$('#csen').focus();return}ss.set('lsenha',v);busca(true)};
+      $('#cok').onclick=go;$('#csen').onkeydown=e=>{if(e.key==='Enter')go()}};
+    async function busca(clicou){
+      clearTimeout(T);const sen=ss.get('lsenha')||'';
+      let r;try{r=await rpc('leilao_cel',{p_kid:ME.kid,p_pin:ME.pin,p_senha:sen})}catch(e){NOTA('⚠️ '+e.message+'. Tentando de novo…');T=setTimeout(busca,4000);return}
+      NOTA('');
+      if(!r.ok){
+        ss.del('lsenha');
+        if(r.motivo==='login'){mostra(esc(r.erro)+'<br><a class="btn" href="./" style="display:inline-block;margin-top:12px;text-decoration:none">Ir para o app</a>');return}
+        if(r.motivo==='fechado'){mostra('<div style="font-size:2rem">⏳</div><b>O leilão ainda não começou</b><div class="mut">Aguarde o diretor liberar. Esta tela atualiza sozinha.</div>');T=setTimeout(busca,5000);return}
+        pede(sen||clicou?r.erro:'');return}
+      if(r.semunidade){mostra('🙂 A '+esc(r.unidade||'sua unidade')+' não participa do leilão.<br><span class="mut">Só as unidades têm saldo de Macakitos.</span>');return}
+      trava.hidden=true;cont.hidden=false;
+      $('#ola').innerHTML='Unidade <b>'+esc(un(r.unidade))+'</b><br><small>Só a sua unidade vê este saldo.</small>';
+      $('#ct').textContent='Saldo da unidade';$('#cv').textContent=fmt(r.saldo);
+      $('#cb').style.width=(r.ini?Math.max(0,Math.round(r.saldo*100/r.ini)):0)+'%';
+      $('#cs').textContent='Gastou '+fmt(r.gasto)+' de '+fmt(r.ini);
+      const it=r.item,ab=it&&!r.vendido;
+      $('#cag').innerHTML=ab?`No palco agora: <b>${esc(it.e)} ${esc(it.n)}</b><br>Lance atual: <b>${fmt(r.lance)}</b> ${r.saldo>=r.lance?'· a unidade pode dar lance ✅':'· o saldo da unidade não dá ❌'}`:'Aguardando o próximo item… 🔨';
+      const ganhando=r.quem===r.unidade;
+      $('#clb').innerHTML=ab?`<div class="msg ${ganhando?'ok':''}">${ganhando?'🏆 Vocês estão ganhando!':r.quem?'⚠️ '+esc(un(r.quem))+' está na frente':'Ninguém deu lance ainda'}</div><div class="mut" style="font-size:.9rem;margin-top:6px">🗣️ Para dar lance, grite! O leiloeiro registra no telão.</div>`:'';
+      $('#carr').innerHTML=r.arremates.length?r.arremates.map(a=>`<div class="it"><span class="e">${esc(a.e)}</span><div class="n">${esc(a.n)}<small>${fmt(a.v)} Macakitos</small></div></div>`).join(''):'<div class="vazio">A unidade ainda não arrematou nada.</div>';
+      const chave=JSON.stringify(r.arremates);if(ULT!==null&&chave!==ULT)confetti(140);ULT=chave;
+      T=setTimeout(busca,2500);
+    }
+    busca();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)busca()});
+  }
+}else{
+/* ================= ADMINISTRADOR: TELÃO + LEILOEIRO ================= */
+  const PASS=ss.get('adm');
+  if(window.top!==window)$('#nova').hidden=false;
+  let S={itens:[],vendas:[],cur:null,lance:0,quem:null,nid:1,hist:[]},PTS={},SENHA=null,VER=-1,VERSAL=false;
+  let VIEW='telao',vendendo=false,ULTANIM=null,primeira=true,salvando=false,pend=false,mudou=0;
+  const gasto=k=>S.vendas.filter(v=>v.k===k).reduce((a,v)=>a+v.v,0);
+  const ini=k=>PTS[k]??0;
+  const saldo=k=>ini(k)-gasto(k);
+  const item=id=>S.itens.find(i=>i.id===id);
+  const MISIMG='<img class="misimg" src="arte/misterio.jpg" alt="Prêmio misterioso">';
+  const pubE=it=>it.mis?MISIMG:it.e;
+  const pubN=it=>it.mis?'Prêmio Misterioso':it.n;
+  const vendaDe=id=>S.vendas.find(v=>v.i===id);
+
+  if(!PASS){document.body.innerHTML='<div style="padding:40px 20px;text-align:center;font-family:Jost,sans-serif;color:#fff7e6;background:#0b0709;min-height:100vh"><div style="font-size:2.4rem">🔒</div><b style="font-family:Cinzel,serif;color:#f7c948;font-size:1.3rem">Leilão dos Macakitos</b><p>Senha do administrador</p><input id="lap" type="password" autocomplete="off" style="max-width:280px;width:100%;min-height:46px;border-radius:12px;border:1px solid #f7c94860;background:#000;color:#fff;padding:8px 12px;font-size:16px"><br><button id="lag" style="margin-top:12px;min-height:46px;padding:10px 24px;border:0;border-radius:12px;font-weight:700;background:linear-gradient(#ffe58a,#e2b53a);color:#2a1a00;font-size:16px">Entrar</button><p id="lae" style="color:#ff8a8a"></p></div>';
+    const go=async()=>{const p=document.getElementById('lap').value;try{await rpc('adm_leilao',{p_pass:p});ss.set('adm',p);location.reload()}catch(e){document.getElementById('lae').textContent=e.message}};
+    document.getElementById('lag').onclick=go;document.getElementById('lap').onkeydown=e=>{if(e.key==='Enter')go()}}
+  else{
+  /* salvar no servidor: sempre o estado mais novo, um de cada vez */
+  async function salva(){mudou=Date.now();if(salvando){pend=true;return}salvando=true;
+    try{do{pend=false;const r=await rpc('adm_leilao_salvar',{p_pass:PASS,p_estado:S});VER=r.ver;NOTA('')}while(pend)}
+    catch(e){NOTA('⚠️ Não salvou: '+e.message);pend=false;setTimeout(puxa,300)}
+    salvando=false}
+  async function puxa(){
+    if(salvando||pend||Date.now()-mudou<1200)return;
+    let r;try{r=await rpc('adm_leilao',{p_pass:PASS})}catch(e){NOTA('⚠️ '+e.message);return}
+    NOTA('');PTS=r.pontos||{};const novaSenha=r.senha;
+    if(r.ver!==VER||novaSenha!==SENHA){const pulou=r.estado.lance!==S.lance;VER=r.ver;SENHA=novaSenha;S=Object.assign({itens:[],vendas:[],cur:null,lance:0,quem:null,nid:1,hist:[]},r.estado);S.hist=S.hist||[];
+      if(primeira){ULTANIM=S.anim?S.anim.ts:null;primeira=false}
+      tudo(pulou);anima()}
+  }
+  setInterval(()=>{if(!document.hidden)puxa()},1000);
+
+  /* abas */
+  document.querySelectorAll('.tab[data-v]').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;document.querySelectorAll('.tab[data-v]').forEach(x=>x.setAttribute('aria-selected',x===b));
+    ['telao','painel'].forEach(v=>$('#v-'+v).hidden=v!==VIEW);$('#v-cel').hidden=true;tudo()});
+  $('#v-cel').hidden=true;
+  $('#fsb').onclick=()=>{if(VIEW!=='telao')irTelao();const el=document.documentElement;try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const p=f.call(el);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+  document.addEventListener('fullscreenchange',()=>{document.querySelector('nav.top').hidden=!!document.fullscreenElement});
+
+  /* telão */
+  function telao(pulou){
+    const it=item(S.cur);const tl=$('#tl');
+    if(!it){tl.innerHTML=`<div class="espera"><div class="emo">🔨</div><h2>Leilão dos Macakitos</h2><div class="min">Aguardando o primeiro item…</div></div>`;return}
+    const vd=vendaDe(it.id);
+    tl.innerHTML=`<div class="k">Item ${S.itens.indexOf(it)+1} de ${S.itens.length}</div><div class="emo">${vd&&it.mis?esc(it.e):(it.mis?MISIMG:esc(it.e))}</div><h2>${esc(vd?it.n:pubN(it))}</h2>${vd&&it.mis?'<div class="min">❓ Era o prêmio misterioso!</div>':''}
+      <div class="min">Lance mínimo: ${fmt(it.min)} Macakitos</div>
+      <div class="lance"><small>${vd?'Arrematado por':'Lance atual'}</small><div class="v ${pulou?'pula':''}">${fmt(vd?vd.v:S.lance)}</div><div class="m">Macakitos</div></div>
+      <div class="quem">${vd?'🏆 Unidade <b>'+esc(un(vd.k))+'</b>':S.quem?'🙋 Unidade '+esc(un(S.quem)):'Qual unidade dá mais? 🙌'}</div>${!vd&&S.hist.length>1?`<div class="hist">${S.hist.slice(-4,-1).reverse().map(h=>`<span>${esc(un(h.k))} ${fmt(h.v)}</span>`).join('')}</div>`:''}`;
+  }
+  /* painel */
+  function painel(){
+    const it=item(S.cur);const vd=it&&vendaDe(it.id);
+    $('#atual').innerHTML=it?`<div class="atual"><span class="e">${esc(it.e)}</span><div><b>${esc(it.n)}</b>${it.mis?' <span class="tag mis">❓ mistério: o telão não mostra</span>':''}<span class="mut">Lance mínimo ${fmt(it.min)}${vd?' · <span class="tag ok">vendido</span>':''}</span></div></div>`:'<div class="mut">Adicione ou escolha um item.</div>';
+    $('#pv').textContent=fmt(vd?vd.v:S.lance);
+    $('#mais').innerHTML=[50,100,250,500].map(v=>`<button class="btn ghost" data-m="${v}" type="button" ${vd||!it?'disabled':''}>+${fmt(v)}</button>`).join('')+`<button class="btn ghost" data-m="0" type="button" ${vd||!it?'disabled':''}>Mínimo</button>`;
+    if(document.activeElement!==$('#lv')||+$('#lv').value!==S.lance&&!$('#lv').dataset.digitando)$('#lv').value=S.lance;
+    $('#kids').innerHTML=KIDS.map(k=>{const s=saldo(k);const pode=s>=S.lance;return `<button class="kid ${S.quem===k?'sel':''}" data-k="${esc(k)}" type="button" ${pode&&!vd?'':'disabled'}><span><b style="font-size:1.3rem">${UICO[k]}</b> ${esc(k)}</span><small>${VERSAL?fmt(s):''}${pode?'':' sem saldo'}</small></button>`}).join('');
+    $('#b-vende').disabled=!it||!!vd||!S.quem;$('#b-soma').disabled=!it||!!vd;$('#b-cont').disabled=!it||!!vd;
+    if(!(document.activeElement&&document.activeElement.dataset.min))$('#itens').innerHTML=S.itens.map(i=>{const v=vendaDe(i.id);return `<div class="it ${i.id===S.cur?'cur':''}"><span class="e">${esc(i.e)}</span><div class="n">${esc(i.n)}${i.mis?' <span class="tag mis">❓ mistério</span>':''}<small>${v?'Vendido para '+esc(un(v.k))+' por '+fmt(v.v):`Lance inicial <input type="number" inputmode="numeric" data-min="${i.id}" value="${i.min}" aria-label="Lance inicial de ${esc(i.n)}" style="width:6.5em;min-height:32px;padding:4px 6px;text-align:right">`}</small></div>${v?'<span class="tag ok">vendido</span>':`<button class="btn ghost" data-pal="${i.id}" type="button" style="min-height:36px;padding:6px 10px">${i.id===S.cur?'No palco':'Levar ao palco'}</button>`}${v?'':`<button class="btn ghost" data-mis="${i.id}" type="button" title="Mistério" aria-label="${i.mis?'Tirar do mistério':'Deixar como mistério'}" style="min-height:36px;padding:6px 10px;${i.mis?'border-color:#7c3aed;background:#3a1d5a':''}">❓</button>`}${v?'':`<button class="btn ghost" data-del="${i.id}" type="button" aria-label="Apagar item" style="min-height:36px;padding:6px 10px">🗑️</button>`}</div>`}).join('');
+    $('#b-ver').textContent=VERSAL?'🙈 Esconder saldos':'👁 Mostrar saldos';
+    if(!document.activeElement||!document.activeElement.dataset.ini)$('#tab').innerHTML=VERSAL?KIDS.map(k=>`<tr><td>${UICO[k]} ${esc(k)}</td><td class="n"><input type="number" inputmode="numeric" data-ini="${esc(k)}" value="${ini(k)}" aria-label="Saldo inicial ${esc(k)}" style="width:7.5em;min-height:38px;text-align:right"></td><td class="n">${fmt(gasto(k))}</td><td class="n"><b>${fmt(saldo(k))}</b></td></tr>`).join(''):KIDS.map(k=>`<tr><td>${UICO[k]} ${esc(k)}</td><td class="n mut">•••</td><td class="n mut">•••</td><td class="n mut">•••</td></tr>`).join('');
+    if(!(document.activeElement&&document.activeElement.id==='sdv'))$('#sdia').innerHTML=SENHA?`<div style="font-size:1.2rem;font-weight:700;color:#7ee2b0">🟢 Liberado</div><div class="mut" style="margin:4px 0 10px">Senha do dia: <b style="color:var(--gold);font-size:1.2rem">${esc(SENHA)}</b>. As crianças abrem no app em <b>🔨 Leilão</b> e cada uma vê só o saldo da própria unidade.</div><button class="btn ghost" id="sdf" type="button">🔒 Trancar de novo</button>`
+      :`<div style="font-size:1.2rem;font-weight:700;color:#ff8a8a">🔴 Trancado</div><div class="mut" style="margin:4px 0 10px">Ninguém vê saldo nenhum. Na hora do leilão, invente uma senha, toque em Liberar e fale a senha para as unidades.</div><div class="row" style="flex-wrap:nowrap"><input type="text" id="sdv" placeholder="Invente a senha" autocomplete="off" style="flex:1"><button class="btn" id="sdl" type="button">🔓 Liberar</button></div>`;
+  }
+  function tudo(p){telao(p);painel()}
+
+  /* animações no telão (vale para qualquer aparelho com o telão aberto) */
+  async function dou(){const c=$('#cont');for(const t of ['Dou-lhe uma…','Dou-lhe duas…','Dou-lhe três…']){c.innerHTML=`<span>${t}</span>`;tom(330+t.length*8,.12);await sleep(900)}c.innerHTML=''}
+  async function vendeuAnim(a){
+    const it=item(a.i)||{e:'🎁',n:'Item'};const vd=$('#vend');
+    $('#vendp').innerHTML=`${a.mis?'❓ O prêmio misterioso era…<br>':''}${esc(it.e)} <b>${esc(it.n)}</b><br>para a unidade <b>${esc(un(a.k))}</b><br>por <b>${fmt(a.v)}</b> Macakitos`;
+    vd.classList.add('on');tom(180,.25);setTimeout(()=>tom(180,.25),500);
+    setTimeout(()=>{confetti(170,'canhao');setTimeout(()=>confetti(150),500)},450);
+    await sleep(3800);vd.classList.remove('on');
+  }
+  function anima(){const a=S.anim;if(!a||a.ts===ULTANIM)return;ULTANIM=a.ts;if(Date.now()-a.ts>15000)return;
+    if(VIEW!=='telao')return;
+    if(a.t==='d')dou();else if(a.t==='v')vendeuAnim(a)}
+
+  /* ações */
+  $('#mais').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$('#lv').blur();const it=item(S.cur);const m=+b.dataset.m;S.lance=m?Math.max(S.lance,it.min)+m:it.min;if(S.quem&&saldo(S.quem)<S.lance)S.quem=null;$('#perr').textContent='';salva();tudo(true)};
+  function somar(){const it=item(S.cur);const n=parseInt($('#soma').value)||0;if(!it||vendaDe(it.id)||n<=0){$('#soma').focus();return}
+    S.lance=Math.max(S.lance,it.min)+n;if(S.quem&&saldo(S.quem)<S.lance)S.quem=null;$('#soma').value='';$('#perr').textContent='';salva();tudo(true)}
+  $('#b-soma').onclick=somar;$('#soma').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();somar()}};
+  $('#lv').onblur=e=>{delete e.target.dataset.digitando;e.target.value=S.lance};
+  $('#lv').oninput=e=>{e.target.dataset.digitando='1';S.lance=Math.max(0,parseInt(e.target.value)||0);if(S.quem&&saldo(S.quem)<S.lance)S.quem=null;salva();telao(true);painel()};
+  $('#kids').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;$('#lv').blur();S.quem=b.dataset.k;S.hist.push({k:S.quem,v:S.lance});$('#perr').textContent='';salva();tudo()};
+  $('#itens').onclick=e=>{const mz=e.target.closest('[data-mis]');if(mz){const it=item(+mz.dataset.mis);if(it){it.mis=!it.mis;salva();tudo()}return}
+    const p=e.target.closest('[data-pal]'),d=e.target.closest('[data-del]');
+    if(p){S.cur=+p.dataset.pal;S.lance=item(S.cur).min;S.quem=null;S.hist=[];salva();tudo()}
+    if(d){if(d.dataset.ok!=='1'){d.dataset.ok='1';d.textContent='Apagar?';setTimeout(()=>{d.dataset.ok='';d.textContent='🗑️'},3000);return}
+      const id=+d.dataset.del;S.itens=S.itens.filter(i=>i.id!==id);if(S.cur===id){const n=S.itens.find(i=>!vendaDe(i.id));S.cur=n?n.id:null;S.lance=n?n.min:0;S.quem=null;S.hist=[]}salva();tudo()}};
+  $('#b-add').onclick=()=>{const n=$('#ni').value.trim();if(!n){$('#ni').focus();return}const min=Math.max(0,parseInt($('#nm').value)||0);const emo=['🎁','⭐','🧭','🏕️','🎖️','🪢'];S.itens.push({id:S.nid++,e:emo[S.itens.length%emo.length],n,min,mis:$('#nmis').checked});$('#nmis').checked=false;$('#ni').value='';$('#nm').value='';if(!item(S.cur)){S.cur=S.itens[S.itens.length-1].id;S.lance=min;S.hist=[]}salva();tudo()};
+  $('#tab').onchange=async e=>{const k=e.target.dataset.ini;if(!k)return;const v=Math.max(0,parseInt(e.target.value)||0);e.target.blur();
+    try{await rpc('adm_leilao_pontos',{p_pass:PASS,p_unidade:k,p_pontos:v});PTS[k]=v;$('#perr').textContent=''}catch(er){$('#perr').textContent=er.message}tudo()};
+  $('#itens').onchange=e=>{const id=+e.target.dataset.min;if(!id)return;const it=item(id);if(!it)return;it.min=Math.max(0,parseInt(e.target.value)||0);if(S.cur===id&&!S.hist.length)S.lance=it.min;e.target.blur();salva();tudo()};
+  $('#b-ver').onclick=()=>{VERSAL=!VERSAL;painel()};
+  $('#sdia').onclick=async e=>{
+    if(e.target.id==='sdl'){const v=$('#sdv').value.trim();if(!v){$('#sdv').focus();return}try{await rpc('adm_leilao_senha',{p_pass:PASS,p_senha:v});SENHA=v;painel()}catch(er){$('#perr').textContent=er.message}}
+    if(e.target.id==='sdf'){try{await rpc('adm_leilao_senha',{p_pass:PASS,p_senha:null});SENHA=null;painel()}catch(er){$('#perr').textContent=er.message}}};
+  $('#sdia').onkeydown=e=>{if(e.target.id==='sdv'&&e.key==='Enter')$('#sdl').click()};
+  $('#b-desf').onclick=()=>{const v=S.vendas.pop();if(!v)return;S.cur=v.i;S.lance=v.v;S.quem=v.k;S.hist=[];S.anim=null;salva();tudo()};
+  $('#b-zera').onclick=()=>{const b=$('#b-zera');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';setTimeout(()=>{b.dataset.ok='';b.textContent='🧹 Recomeçar leilão'},3000);return}
+    S.vendas=[];S.hist=[];S.quem=null;S.anim=null;const n=S.itens[0];S.cur=n?n.id:null;S.lance=n?n.min:0;salva();b.dataset.ok='';b.textContent='🧹 Recomeçar leilão';tudo()};
+  $('#b-cont').onclick=()=>{S.anim={t:'d',ts:Date.now()};salva();if(VIEW==='telao'){ULTANIM=S.anim.ts;dou()}};
+  $('#b-vende').onclick=async()=>{
+    const it=item(S.cur);if(!it||vendendo)return;const k=S.quem;
+    if(!k){$('#perr').textContent='Escolha a unidade que deu o lance.';return}
+    if(S.lance<it.min){$('#perr').textContent='O lance é menor que o mínimo deste item ('+fmt(it.min)+').';return}
+    if(saldo(k)<S.lance){$('#perr').textContent='A unidade '+k+' não tem Macakitos suficientes.';return}
+    vendendo=true;S.vendas.push({i:it.id,k,v:S.lance});S.anim={t:'v',ts:Date.now(),i:it.id,k,v:S.lance,mis:!!it.mis};salva();
+    tudo();if(VIEW==='telao'){ULTANIM=S.anim.ts;vendeuAnim(S.anim)}
+    await sleep(4200);
+    const n=S.itens.find(i=>!vendaDe(i.id));if(n){S.cur=n.id;S.lance=n.min}S.quem=null;S.hist=[];salva();vendendo=false;tudo();
+  };
+  function irTelao(){document.querySelector('.tab[data-v=telao]').click()}
+  tudo();puxa();
+  }
+}
+}
+
+</script>
+</body>
+</html>
