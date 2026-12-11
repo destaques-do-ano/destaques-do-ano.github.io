@@ -204,7 +204,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       </div>
       <div class="card" id="c-previa">
         <h3>📱 Como fica no celular</h3>
-        <div class="mut" style="font-size:.88rem">Prévia com números de mentira. Acompanha o leilão ao vivo.</div>
+        <div class="mut" style="font-size:.88rem">Prévia com números de mentira, como se fosse a Panda com 5.000. O saldo só diminui quando você <b>bate o martelo</b> (lance não é gasto). Acompanha o leilão ao vivo.</div>
         <div id="previa"></div>
       </div>
 <div class="card" id="c-saldos">
@@ -324,7 +324,7 @@ if(MODO==='cel'){
       const it=r.item,ab=it&&!r.vendido;
       $('#cag').innerHTML=ab?`No palco agora: <b>${esc(it.e)} ${esc(it.n)}</b><br>Lance atual: <b>${fmt(r.lance)}</b> ${r.saldo>=r.lance?'· a unidade pode dar lance ✅':'· o saldo da unidade não dá ❌'}`:'Aguardando o próximo item… 🔨';
       const ganhando=r.quem===r.unidade;
-      $('#clb').innerHTML=ab?`<div class="msg ${ganhando?'ok':''}">${ganhando?'🏆 Vocês estão ganhando!':r.quem?'⚠️ '+esc(un(r.quem))+' está na frente':'Ninguém deu lance ainda'}</div><div class="mut" style="font-size:.9rem;margin-top:6px">🗣️ Para dar lance, grite! O leiloeiro registra no telão.</div>`:'';
+      $('#clb').innerHTML=ab?`<div class="msg ${ganhando?'ok':''}">${ganhando?'🏆 Vocês estão ganhando!<br><small>Se ganharem, sobram '+fmt(r.saldo-r.lance)+'</small>':r.quem?'⚠️ '+esc(un(r.quem))+' está na frente':'Ninguém deu lance ainda'}</div><div class="mut" style="font-size:.9rem;margin-top:6px">🗣️ Para dar lance, grite! O leiloeiro registra no telão.</div>`:'';
       $('#carr').innerHTML=r.arremates.length?r.arremates.map(a=>`<div class="it"><span class="e">${esc(a.e)}</span><div class="n">${esc(a.n)}<small>${fmt(a.v)} Macakitos</small></div></div>`).join(''):'<div class="vazio">A unidade ainda não arrematou nada.</div>';
       const chave=JSON.stringify(r.arremates);if(ULT!==null&&chave!==ULT)confetti(140);ULT=chave;
       T=setTimeout(busca,2500);
@@ -421,13 +421,13 @@ if(MODO==='cel'){
     el.innerHTML=G.map(g=>{const ps=PESS.filter(p=>grp(p)===g).sort((a,b)=>ehCons(b)-ehCons(a));if(!ps.length)return '';const n=ps.filter(p=>p.ok).length;
       return `<div style="margin-top:12px"><div class="row" style="gap:6px;align-items:center"><b>${UICO[g]||(g==='Diretoria'?'🧪':'👤')} ${esc(g)}</b><small class="mut">${n} de ${ps.length} liberados</small><span style="flex:1"></span><button class="btn ghost" type="button" data-pu="${esc(g)}" data-on="1" style="min-height:32px;padding:4px 10px;font-size:.8rem">Liberar todos</button><button class="btn ghost" type="button" data-pu="${esc(g)}" data-on="0" style="min-height:32px;padding:4px 10px;font-size:.8rem">Tirar todos</button></div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${ps.map(p=>`<button type="button" data-pk="${esc(p.id)}" aria-pressed="${p.ok}" style="min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid ${p.ok?'var(--gold)':'var(--line)'};background:${p.ok?'linear-gradient(#ffe58a,#e2b53a)':'transparent'};color:${p.ok?'#2a1a00':'var(--ink)'};font:600 .9rem Jost,sans-serif;cursor:pointer">${p.ok?'✅ ':''}${ehCons(p)?'⭐ ':''}${esc(sem(p.nome))}</button>`).join('')}</div></div>`}).join('')||'<div class="mut">Ninguém cadastrado ainda.</div>'}
-  function previaR(){const el=$('#previa');if(!el)return;const it=item(S.cur);const vd=it&&vendaDe(it.id);const ini=5000,gs=0,sd=ini-gs;
+  function previaR(){const el=$('#previa');if(!el)return;const it=item(S.cur);const vd=it&&vendaDe(it.id);const ini=5000,gs=gasto('Panda'),sd=ini-gs;
     el.innerHTML=`<div style="max-width:300px;margin:10px auto 0;border:8px solid #222;border-radius:30px;background:#0b0709;padding:14px 12px;box-shadow:0 10px 30px #000a">
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><img src="arte/logo.png" alt="" style="width:26px"><b style="font-family:Cinzel,serif;color:var(--gold);font-size:.9rem">Leilão dos Macakitos</b></div>
       <div style="text-align:center;font-size:.85rem;margin-bottom:6px">Unidade <b>🐼 Panda</b><br><small class="mut">Só a sua unidade vê este saldo.</small></div>
       <div class="carteira" style="padding:14px 70px 14px 12px"><div style="font-size:.75rem;opacity:.85">Saldo da unidade</div><div class="v" style="font-family:Cinzel,serif;font-weight:900;font-size:2rem">${fmt(sd)}</div><div style="font-size:.75rem;opacity:.85">Gastou ${fmt(gs)} de ${fmt(ini)}</div></div>
       <div style="margin-top:10px;font-size:.85rem;text-align:center">${it&&!vd?`No palco agora: <b>${it.mis?'❓ Prêmio Misterioso':esc(it.e)+' '+esc(it.n)}</b><br>Lance atual: <b>${fmt(S.lance)}</b>`:'Aguardando o próximo item… 🔨'}</div>
-      ${it&&!vd?`<div class="msg" style="margin-top:8px;font-size:.85rem;text-align:center">${S.quem==='Panda'?'🏆 Vocês estão ganhando!':S.quem?'⚠️ '+esc(un(S.quem))+' está na frente':'Ninguém deu lance ainda'}</div><div class="mut" style="font-size:.75rem;text-align:center;margin-top:4px">🗣️ Para dar lance, grite! O leiloeiro registra no telão.</div>`:''}
+      ${it&&!vd?`<div class="msg" style="margin-top:8px;font-size:.85rem;text-align:center">${S.quem==='Panda'?'🏆 Vocês estão ganhando!<br><small>Se ganharem, sobram '+fmt(sd-S.lance)+'</small>':S.quem?'⚠️ '+esc(un(S.quem))+' está na frente':'Ninguém deu lance ainda'}</div><div class="mut" style="font-size:.75rem;text-align:center;margin-top:4px">🗣️ Para dar lance, grite! O leiloeiro registra no telão.</div>`:''}
     </div>`}
   function tudo(p){telao(p);painel();ganhou()}
 
