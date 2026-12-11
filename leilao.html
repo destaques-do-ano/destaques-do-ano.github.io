@@ -154,6 +154,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
     </div>
     <div style="display:grid;gap:16px">
       <div class="card">
+        <h3>🏆 Quem ganhou</h3>
+        <div id="ganhou"></div>
+      </div>
+      <div class="card">
         <h3>📦 Itens do leilão</h3>
         <div class="itens" id="itens"></div>
         <div class="row" style="margin-top:10px">
@@ -372,7 +376,12 @@ if(MODO==='cel'){
     if(!(document.activeElement&&document.activeElement.id==='sdv'))$('#sdia').innerHTML=SENHA?`<div style="font-size:1.2rem;font-weight:700;color:#7ee2b0">🟢 Liberado</div><div class="mut" style="margin:4px 0 10px">Senha do dia: <b style="color:var(--gold);font-size:1.2rem">${esc(SENHA)}</b>. As crianças abrem no app em <b>🔨 Leilão</b> e cada uma vê só o saldo da própria unidade.</div><button class="btn ghost" id="sdf" type="button">🔒 Trancar de novo</button>`
       :`<div style="font-size:1.2rem;font-weight:700;color:#ff8a8a">🔴 Trancado</div><div class="mut" style="margin:4px 0 10px">Ninguém vê saldo nenhum. Na hora do leilão, invente uma senha, toque em Liberar e fale a senha para as unidades.</div><div class="row" style="flex-wrap:nowrap"><input type="text" id="sdv" placeholder="Invente a senha" autocomplete="off" style="flex:1"><button class="btn" id="sdl" type="button">🔓 Liberar</button></div>`;
   }
-  function tudo(p){telao(p);painel()}
+  function ganhou(){
+    const vs=S.vendas;const lista=vs.length?vs.map((v,n)=>{const i=item(v.i)||{e:'🎁',n:'Item'};return `<div class="it"><span class="e">${esc(i.e)}</span><div class="n">${esc(i.n)}<small>${n+1}º vendido</small></div><div style="text-align:right;white-space:nowrap"><b>${esc(un(v.k))}</b><br><small class="mut">${fmt(v.v)} Macakitos</small></div></div>`}).join(''):'<div class="mut">Nenhum prêmio vendido ainda.</div>';
+    const porUn=KIDS.map(k=>{const m=vs.filter(v=>v.k===k);return `<tr><td>${UICO[k]} ${esc(k)}</td><td class="n">${m.length}</td><td class="n">${fmt(gasto(k))}</td><td class="n"><b>${VERSAL?fmt(saldo(k)):'•••'}</b></td></tr>`}).join('');
+    $('#ganhou').innerHTML=`<div class="itens">${lista}</div><table style="margin-top:12px"><thead><tr><th>Unidade</th><th class="n">Prêmios</th><th class="n">Gastou</th><th class="n">Sobrou</th></tr></thead><tbody>${porUn}</tbody></table>${VERSAL?'':'<small class="mut">O que sobrou de cada unidade aparece quando você toca em "👁 Mostrar saldos".</small>'}`;
+  }
+  function tudo(p){telao(p);painel();ganhou()}
 
   /* animações no telão (vale para qualquer aparelho com o telão aberto) */
   async function dou(){const c=$('#cont');for(const t of ['Dou-lhe uma…','Dou-lhe duas…','Dou-lhe três…']){c.innerHTML=`<span>${t}</span>`;tom(330+t.length*8,.12);await sleep(900)}c.innerHTML=''}
@@ -415,7 +424,7 @@ if(MODO==='cel'){
   $('#tab').onchange=async e=>{const k=e.target.dataset.ini;if(!k)return;const v=Math.max(0,parseInt(e.target.value)||0);e.target.blur();
     try{await rpc('adm_leilao_pontos',{p_pass:PASS,p_unidade:k,p_pontos:v});PTS[k]=v;$('#perr').textContent=''}catch(er){$('#perr').textContent=er.message}tudo()};
   $('#itens').onchange=e=>{const id=+e.target.dataset.min;if(!id)return;const it=item(id);if(!it)return;it.min=Math.max(0,parseInt(e.target.value)||0);if(S.cur===id&&!S.hist.length)S.lance=it.min;e.target.blur();salva();tudo()};
-  $('#b-ver').onclick=()=>{VERSAL=!VERSAL;painel()};
+  $('#b-ver').onclick=()=>{VERSAL=!VERSAL;painel();ganhou()};
   $('#sdia').onclick=async e=>{
     if(e.target.id==='sdl'){const v=$('#sdv').value.trim();if(!v){$('#sdv').focus();return}try{await rpc('adm_leilao_senha',{p_pass:PASS,p_senha:v});SENHA=v;painel()}catch(er){$('#perr').textContent=er.message}}
     if(e.target.id==='sdf'){try{await rpc('adm_leilao_senha',{p_pass:PASS,p_senha:null});SENHA=null;painel()}catch(er){$('#perr').textContent=er.message}}};
