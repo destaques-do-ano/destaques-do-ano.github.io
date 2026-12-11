@@ -589,7 +589,7 @@ function adminRender(){document.body.classList.add('adm');
   <div id="tabc"></div>`;
   $('#sairadm').onclick=()=>{ss.del('adm');AD=null;history.replaceState(null,'',location.pathname);location.reload()};
   app.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){TAB=b.dataset.t;EDIT=null;adminRender()}};
-  ({painel:tPainel,criancas:tCriancas,nomes:tNomes,cats:tCats,palco:tPalco,leilao:tLeilao,roteiro:tRoteiro,conf:tConf})[TAB]();if(TAB==='palco'||TAB==='roteiro')extras();
+  ({painel:tPainel,criancas:tCriancas,nomes:tNomes,cats:tCats,palco:tPalco,leilao:tLeilao,roteiro:tRoteiro,conf:tConf})[TAB]();if(TAB==='palco'||TAB==='roteiro')extras();if(TAB==='painel')cardSenha();
 }
 
 function tPainel(){
@@ -700,6 +700,16 @@ function nomesDesenha(){
 function encaixa(f){const T=setInterval(()=>{if(!document.body.contains(f)){clearInterval(T);return}try{const d=f.contentDocument;if(d&&d.body){const h=d.body.scrollHeight;if(h>50&&Math.abs(h-f.offsetHeight)>4)f.style.height=h+'px'}}catch(e){}},300)}
 function tLeilao(){$('#tabc').innerHTML=`<p class="center" style="margin:0 0 10px"><a class="btn" href="leilao.html#telao" target="telao" style="text-decoration:none;display:inline-block">📺 Abrir o telão em tela inteira</a></p><iframe id="ifr" src="leilao.html#adm" title="Leilão dos Macakitos" scrolling="no" allow="fullscreen" allowfullscreen style="display:block;width:100%;height:700px;border:1px solid var(--line,#f7c94840);border-radius:14px;background:#0b0709;overflow:hidden"></iframe><p class="center mut" style="margin-top:6px"><small>No notebook ligado ao projetor: toque em 📺 Abrir o telão em tela inteira, arraste a janela para o projetor e clique nela. Os lances feitos no Leiloeiro, em qualquer aparelho, aparecem no telão em 1 segundo.</small></p>`;encaixa($('#ifr'))}
 function tRoteiro(){$('#tabc').innerHTML=`<iframe id="ifr" src="roteiro.html" title="Roteiro da noite" scrolling="no" style="display:block;width:100%;height:900px;border:1px solid var(--line,#f7c94840);border-radius:14px;background:#0b0709;overflow:hidden"></iframe>`;encaixa($('#ifr'))}
+async function cardSenha(){const d=document.createElement('div');d.className='card';d.id='csenha';d.style.marginTop='14px';
+  let fraca=false;try{fraca=await rpc('adm_senha_fraca',{p_pass:PASS()})}catch(e){}
+  if(!document.body.contains($('#tabc'))||TAB!=='painel')return;
+  d.innerHTML=`${fraca?'<div style="background:#5a1010;border:1px solid #ff8a8a;border-radius:12px;padding:10px 12px;margin-bottom:10px"><b>⚠️ A senha do administrador está fraca.</b><br><small>Ela protege os pontos das unidades e os resultados secretos. Troque agora por uma senha forte que só você saiba.</small></div>':''}
+  <h3>🔐 Senha do administrador</h3><small class="mut">Use pelo menos 8 caracteres, misturando letras e números. Quem tiver essa senha consegue ver os pontos das unidades. Depois de trocar, os outros aparelhos vão pedir a senha nova.</small>
+  <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><input type="password" id="sn1" placeholder="Senha nova" autocomplete="new-password" style="flex:1;min-width:180px"><input type="password" id="sn2" placeholder="Repita a senha nova" autocomplete="new-password" style="flex:1;min-width:180px"><button class="btn" id="snok" type="button">Trocar senha</button></div><div id="snmsg" style="margin-top:6px"></div>`;
+  $('#tabc').prepend(d);
+  $('#snok').onclick=async()=>{const a=$('#sn1').value,b=$('#sn2').value,m=$('#snmsg');if(a!==b){m.innerHTML='<span style="color:var(--red)">As duas senhas não são iguais.</span>';return}
+    try{await rpc('adm_trocar_senha',{p_pass:PASS(),p_nova:a});ss.set('adm',a);m.innerHTML='<span style="color:var(--green)">✅ Senha trocada! Guarde-a bem.</span>';$('#sn1').value=$('#sn2').value='';setTimeout(()=>{const w=d.querySelector('div[style*="5a1010"]');if(w)w.remove()},300)}catch(e){m.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>'}};
+}
 function extras(){const d=document.createElement('div');d.className='card';d.style.marginBottom='14px';
   d.innerHTML=`<div class="row" style="gap:8px;align-items:center;justify-content:center;flex-wrap:wrap"><b style="margin-right:6px">🎤 Revelações no telão:</b>
   <a class="btn" href="revelar.html#bb" target="revelar" style="text-decoration:none">📖 Bom de Bíblia (5º → 1º)</a>
