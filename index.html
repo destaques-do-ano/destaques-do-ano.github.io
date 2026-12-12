@@ -573,7 +573,7 @@ function renderDone(){
 /* =============== administrador =============== */
 let AD=null,TAB='painel',EDIT=null,PS={i:0,fase:'idle',res:null,votos:true,rank:true,groups:[],k:0};
 async function adminBoot(){
-  {const q=new URLSearchParams(location.search);if(q.has('palco')){TAB='palco';PS.i=Math.max(0,+q.get('palco')||0);PS.cheia=true;document.documentElement.classList.add('soPalco')}}
+  {const q=new URLSearchParams(location.search);if(q.has('palco')){TAB='palco';PS.i=Math.max(0,+q.get('palco')||0);PS.min=PS.i;if(q.has('ate'))PS.max=+q.get('ate');PS.cheia=true;document.documentElement.classList.add('soPalco')}}
   const p=ss.get('adm');if(p){try{AD=await rpc('adm_estado',{p_pass:p});return adminRender()}catch(e){ss.del('adm')}}
   app.innerHTML=`${demoBanner()}<div class="hero center"><img class="emb" src="arte/logo.png" alt="" onerror="this.outerHTML='<div class=trophy>🔐</div>'"><h1 class="gala" style="font-size:2rem;margin-top:8px">Administrador</h1></div>
   <div class="card"><label class="f" for="ap" style="margin-top:0">Senha</label><input id="ap" type="password" autocomplete="off"><button class="btn big" id="ag" style="margin-top:14px">Entrar</button>
@@ -785,15 +785,15 @@ function tPalco(){
   const cats=AD.categorias;
   if(!cats.length){$('#tabc').innerHTML='<div class="card mut">Crie os destaques primeiro.</div>';return}
   PS.i=Math.max(0,Math.min(PS.i,cats.length-1));const c=cats[PS.i];
-  $('#tabc').innerHTML=`<div class="stage" id="stg"><div class="beam"></div><div class="cur l"></div><div class="cur r"></div><div class="pel"></div><div class="aud">${audSVG()}</div><img class="stlogo" src="arte/logo.png" alt="" onerror="this.remove()"><div id="sc"></div><div class="fsx"><button class="btn ghost sm" id="fpp" ${PS.i===0?'disabled':''}>◀ Anterior</button><button class="btn ghost sm" id="fpn" ${PS.i===cats.length-1?'disabled':''}>Próximo ▶</button><button class="btn ghost sm" id="fsx">✕ Sair</button></div></div>
+  $('#tabc').innerHTML=`<div class="stage" id="stg"><div class="beam"></div><div class="cur l"></div><div class="cur r"></div><div class="pel"></div><div class="aud">${audSVG()}</div><img class="stlogo" src="arte/logo.png" alt="" onerror="this.remove()"><div id="sc"></div><div class="fsx"><button class="btn ghost sm" id="fpp" ${PS.i<=(PS.min||0)?'disabled':''}>◀ Anterior</button><button class="btn ghost sm" id="fpn" ${PS.i>=(PS.max??cats.length-1)?'disabled':''}>Próximo ▶</button><button class="btn ghost sm" id="fsx">✕ Sair</button></div></div>
   <div class="ctrls">
-    <button class="btn ghost sm" id="pp" ${PS.i===0?'disabled':''}>◀ Anterior</button>
-    <button class="btn ghost sm" id="pn" ${PS.i===cats.length-1?'disabled':''}>Próximo ▶</button>
+    <button class="btn ghost sm" id="pp" ${PS.i<=(PS.min||0)?'disabled':''}>◀ Anterior</button>
+    <button class="btn ghost sm" id="pn" ${PS.i>=(PS.max??cats.length-1)?'disabled':''}>Próximo ▶</button>
     <button class="btn sm" id="fs">⛶ Tela cheia</button>
   </div>
   <div class="ctrls mut"><label><input type="checkbox" id="ov" ${PS.votos?'checked':''}> mostrar nº de votos</label><label><input type="checkbox" id="orank" ${PS.rank?'checked':''}> mostrar 2º e 3º</label></div>
   <p class="center mut" style="margin-top:10px"><small>Dica: abra a tela cheia, toque em ABRIR O ENVELOPE e deixe a plateia gritar. Funciona com som ligado.</small></p>`;
-  const go=(d)=>{PS.i+=d;PS.fase='idle';PS.res=null;PS.groups=[];PS.k=0;adminRender()};
+  const go=(d)=>{PS.i=Math.max(PS.min||0,Math.min(PS.max??(AD.categorias.length-1),PS.i+d));PS.fase='idle';PS.res=null;PS.groups=[];PS.k=0;adminRender()};
   $('#pp').onclick=()=>go(-1);$('#pn').onclick=()=>go(1);
   $('#ov').onchange=e=>{PS.votos=e.target.checked;paintStage()};$('#orank').onchange=e=>{PS.rank=e.target.checked;paintStage()};
   const stg=$('#stg');const poe=on=>{stg.classList.toggle('cheia',on);document.body.classList.toggle('semrolar',on);fx.style.zIndex=on?70:''};if(PS.cheia)poe(true);
@@ -806,7 +806,7 @@ function tPalco(){
 function paintStage(){
   const c=AD.categorias[PS.i];const sc=$('#sc');if(!sc)return;
   sc.className=PS.fase==='done'?'done':PS.fase==='pod'?'done podio':'';
-  const head=`<div class="mut" style="letter-spacing:.2em;text-transform:uppercase;font-size:clamp(.8rem,2vmin,1.2rem)">Destaque ${PS.i+1} de ${AD.categorias.length}</div><div class="big-emo">${ico(c.emoji)}</div><div class="cat gala">${esc(c.titulo)}</div><div class="desc">${esc(c.descricao)}</div>`;
+  const head=`<div class="mut" style="letter-spacing:.2em;text-transform:uppercase;font-size:clamp(.8rem,2vmin,1.2rem)">${PS.max!=null?`${PS.i-(PS.min||0)+1} de ${PS.max-(PS.min||0)+1}`:`Destaque ${PS.i+1} de ${AD.categorias.length}`}</div><div class="big-emo">${ico(c.emoji)}</div><div class="cat gala">${esc(c.titulo)}</div><div class="desc">${esc(c.descricao)}</div>`;
   if(PS.fase==='idle'){
     sc.innerHTML=head+`<div style="margin-top:22px">${c.votos?`<button class="btn big" id="env" style="font-size:clamp(1.1rem,3vmin,1.8rem);padding:.6em 1.6em;width:auto">✉️ ABRIR O ENVELOPE</button><div class="mut" style="margin-top:8px"><small>${c.votos} votos recebidos</small></div>`:'<div class="mut">Ainda não há votos neste destaque.</div>'}</div>`;
     const b=$('#env');if(b)b.onclick=async()=>{ac();try{PS.res=await rpc('adm_resultado',{p_pass:PASS(),p_cat:c.id})}catch(e){toast(e.message,1);return}PS.groups=podio(PS.res,c.vagas||1);PS.k=0;countdown()};
