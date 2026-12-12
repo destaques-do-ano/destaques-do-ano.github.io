@@ -75,6 +75,8 @@ const CFG=window.VOTACAO||{},E=window.ETAPAS||[];
 let PASS=null;try{PASS=sessionStorage.getItem('adm')}catch(e){}
 let ETAPA=-1,ULTCMD=null,VIDS={},SRVV={},vidEl=null,ifr=null,mudouLocal=0;
 async function rpc(fn,a){const r=await fetch(CFG.URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.KEY,Authorization:'Bearer '+CFG.KEY},body:JSON.stringify(a)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||'Erro');return j}
+function toca(){if(!vidEl)return;vidEl.muted=false;vidEl.play().catch(()=>{vidEl.muted=true;vidEl.play().catch(()=>{});aviso('🔇 Clique uma vez em qualquer lugar do telão para ligar o som')})}
+addEventListener('pointerdown',()=>{$('#ativa')&&$('#ativa').remove();if(vidEl&&vidEl.muted){vidEl.muted=false;aviso('')}},true);
 const aviso=t=>{const a=$('#aviso');a.hidden=!t;a.textContent=t||''};
 
 function palco(html){return `<div class="palco"><div class="luz"></div><div class="cort e"></div><div class="cort d"></div><div class="bamb"></div><div class="cena">${html}</div><div class="plat"></div></div>`}
@@ -88,7 +90,7 @@ function mostra(i){
   }else if(x.tipo==='video'){
     const v=VIDS[x.id]||(SRVV[x.id]?{url:SRVV[x.id],nome:'do servidor'}:null);
     if(!v){T.innerHTML=`<div class="semvid"><div style="font-size:3rem">🎬</div><h2>${esc(x.t)}</h2><p style="color:var(--mut)">Vídeo ainda carregando ou não enviado.<br>Toque em <b>🎬 Vídeos</b> → <b>⬆️ Enviar pro app</b>.</p></div>`;return}
-    T.innerHTML=`<video playsinline preload="auto"></video>`;vidEl=T.querySelector('video');vidEl.src=v.url;vidEl.play().catch(()=>aviso('⚠️ Clique uma vez no telão para liberar o som e toque ▶ no tablet.'));vidEl.onplaying=()=>aviso('');
+    T.innerHTML=`<video playsinline preload="auto"></video>`;vidEl=T.querySelector('video');vidEl.src=v.url;toca();vidEl.onplaying=()=>{if(!vidEl.muted)aviso('')};
   }else{
     T.innerHTML=`<iframe allow="autoplay; fullscreen" title="${esc(x.t)}"></iframe>`;ifr=T.querySelector('iframe');ifr.src=x.src;
   }
@@ -97,10 +99,10 @@ async function vaiPara(i,avisa){if(i<0||i>=E.length)return;mostra(i);mudouLocal=
 function tecla(k){
   const x=E[ETAPA];if(!x)return;
   if(x.tipo==='video'){if(!vidEl)return;
-    if(k==='play'){vidEl.play().catch(()=>aviso('⚠️ Clique uma vez no telão para liberar o som e toque de novo.'))}
+    if(k==='play'){toca()}
     else if(k==='pause')vidEl.pause();
-    else if(k==='restart'){vidEl.currentTime=0;vidEl.play().catch(()=>{})}
-    else if(k===' '||k==='Enter'){vidEl.paused?vidEl.play().catch(()=>{}):vidEl.pause()}
+    else if(k==='restart'){vidEl.currentTime=0;toca()}
+    else if(k===' '||k==='Enter'){vidEl.paused?toca():vidEl.pause()}
     return}
   if(x.tipo==='pagina'&&ifr){try{const d=ifr.contentDocument;d.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))}catch(e){}}
 }
@@ -137,7 +139,7 @@ async function baixaVideos(){let L={};try{L=await rpc('adm_video_lista',{p_pass:
   for(const id in L){const v=L[id];if(v.partes<v.total)continue;try{const ps=[];for(let p=0;p<v.total;p++){aviso(`⏬ Carregando vídeos (${v.nome}) ${Math.round(p/v.total*100)}%`);const t=await rpc('adm_video_get',{p_pass:PASS,p_slot:id,p_parte:p});ps.push(Uint8Array.from(atob(t),c=>c.charCodeAt(0)))}
     SRVV[id]=URL.createObjectURL(new Blob(ps,{type:'video/mp4'}));if(E[ETAPA]&&E[ETAPA].id===id&&!VIDS[id]){const k=ETAPA;ETAPA=-1;mostra(k)}}catch(e){}}
   aviso('');try{slots()}catch(e){}}
-async function comeca(){baixaVideos();const r=await rpc('adm_show',{p_pass:PASS});ULTCMD=(r.cmd&&r.cmd.id)||0;mostra(r.etapa||0);mostraBarra();setInterval(()=>{if(!document.hidden)puxa()},800)}
+async function comeca(){if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive)){const d=document.createElement('div');d.id='ativa';d.style.cssText='position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:#000c;cursor:pointer';d.innerHTML='<div style="text-align:center;font:700 1.6rem Jost,sans-serif;color:#f7c948;border:2px solid #f7c948;border-radius:20px;padding:28px 40px;background:#1a0f06">🔊 Clique aqui para começar<br><small style="font-size:1rem;color:#ccc;font-weight:500">(libera o som dos vídeos)</small></div>';document.body.appendChild(d)}baixaVideos();const r=await rpc('adm_show',{p_pass:PASS});ULTCMD=(r.cmd&&r.cmd.id)||0;mostra(r.etapa||0);mostraBarra();setInterval(()=>{if(!document.hidden)puxa()},800)}
 const pedir=m=>{$('#login').hidden=false;$('#le').textContent=m||'';$('#lp').focus()};
 $('#lg').onclick=async()=>{const p=$('#lp').value;try{await rpc('adm_show',{p_pass:p});PASS=p;try{sessionStorage.setItem('adm',p)}catch(e){}$('#login').hidden=true;comeca()}catch(e){$('#le').textContent=e.message}};
 $('#lp').onkeydown=e=>{if(e.key==='Enter')$('#lg').click()};
