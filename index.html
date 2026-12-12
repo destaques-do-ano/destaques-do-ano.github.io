@@ -587,14 +587,14 @@ async function act(fn,args,msg){try{const r=await rpc(fn,Object.assign({p_pass:P
 const linkVotar=()=>location.origin+location.pathname;
 
 function adminRender(){document.body.classList.add('adm');
-  const tabs=[['painel','📊 Painel'],['criancas','👧 Crianças'],['nomes','🔤 Nomes'],['cats','🏅 Destaques'],['palco','🎤 Palco'],['show','📺 Telão'],['leilao','🔨 Leilão'],['roteiro','📋 Roteiro'],['conf','✅ Conferir']];
+  const tabs=[['painel','📊 Painel'],['criancas','👧 Crianças'],['nomes','🔤 Nomes'],['cats','🏅 Destaques'],['show','📺 Telão'],['leilao','🔨 Leilão'],['roteiro','📋 Roteiro'],['conf','✅ Conferir']];
   app.innerHTML=`${demoBanner()}
   <div class="top"><div class="row" style="gap:10px;flex-wrap:nowrap"><img class="emb sm" src="arte/logo.png" alt="" onerror="this.remove()"><h1 class="gala" style="font-size:1.4rem">Administrador</h1></div><button class="btn ghost sm" id="sairadm">Sair</button></div>
   <div class="tabs">${tabs.map(t=>`<button class="tab ${TAB===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
   <div id="tabc"></div>`;
   $('#sairadm').onclick=()=>{ss.del('adm');AD=null;history.replaceState(null,'',location.pathname);location.reload()};
   app.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){TAB=b.dataset.t;EDIT=null;adminRender()}};
-  ({painel:tPainel,criancas:tCriancas,nomes:tNomes,cats:tCats,palco:tPalco,leilao:tLeilao,roteiro:tRoteiro,conf:tConf,show:tShow})[TAB]();if(TAB==='palco'||TAB==='roteiro')extras();if(TAB==='painel')cardSenha();
+  ({painel:tPainel,criancas:tCriancas,nomes:tNomes,cats:tCats,palco:tPalco,leilao:tLeilao,roteiro:tRoteiro,conf:tConf,show:tShow})[TAB]();if(TAB==='roteiro')extras();if(TAB==='painel')cardSenha();
 }
 
 function tPainel(){
@@ -720,10 +720,20 @@ async function showSet(etapa,k){try{const r=await rpc('adm_show_set',{p_pass:PAS
 function tShow(){
   $('#tabc').innerHTML=`<div class="card" style="margin-bottom:14px"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><b>📺 Notebook do telão:</b><a class="btn" href="show.html" target="show" style="text-decoration:none">Abrir o telão</a><small class="mut" style="flex:1;min-width:220px">No notebook ligado ao projetor: abra este link, entre com a senha do admin, toque em <b>🎬 Vídeos</b> e escolha os arquivos, depois em <b>⛶ Tela cheia</b>. Daqui do tablet você passa as telas.</small></div></div>
   <div class="card" id="shAgora"></div>
+  <div class="card" style="margin-top:14px"><h3>🎬 Vídeos do telão <small class="mut">(envie uma vez; depois tocam sozinhos)</small></h3><div id="shVids" style="display:grid;gap:8px;margin-top:8px"><div class="mut">Carregando…</div></div></div>
   <div class="card" style="margin-top:14px"><h3>📋 Ordem da noite <small class="mut">(toque para ir direto)</small></h3><div id="shLista" style="display:grid;gap:6px;margin-top:8px"></div></div>`;
-  showPinta();clearInterval(SHOWT);SHOWT=setInterval(async()=>{if(TAB!=='show'||!$('#shAgora')){clearInterval(SHOWT);return}try{const r=await rpc('adm_show',{p_pass:PASS()});if(r.etapa!==SHOW.etapa){SHOW.etapa=r.etapa;showPinta()}}catch(e){}},1500);
+  vidsPinta();  showPinta();clearInterval(SHOWT);SHOWT=setInterval(async()=>{if(TAB!=='show'||!$('#shAgora')){clearInterval(SHOWT);return}try{const r=await rpc('adm_show',{p_pass:PASS()});if(r.etapa!==SHOW.etapa){SHOW.etapa=r.etapa;showPinta()}}catch(e){}},1500);
   rpc('adm_show',{p_pass:PASS()}).then(r=>{SHOW.etapa=r.etapa;showPinta()}).catch(()=>{});
 }
+async function vidsPinta(){const el=$('#shVids');if(!el)return;let L={};try{L=await rpc('adm_video_lista',{p_pass:PASS()})}catch(e){}
+  const V=(window.ETAPAS||[]).filter(x=>x.tipo==='video');
+  el.innerHTML=V.map(x=>{const v=L[x.id];const ok=v&&v.partes>=v.total;return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border:1px solid #f7c94830;border-radius:12px"><div style="flex:1;min-width:180px"><b>${esc(x.h)} · ${esc(x.t)}</b><br><small class="mut">${ok?'✅ Enviado: '+esc(v.nome||''):'— nenhum vídeo ainda'}</small><small class="mut" id="vp_${x.id}"></small></div><label class="btn ${ok?'ghost':''}" style="cursor:pointer;min-height:48px;display:inline-flex;align-items:center">⬆️ ${ok?'Trocar vídeo':'Enviar vídeo'}<input type="file" accept="video/*" data-vup="${x.id}" hidden></label></div>`}).join('')||'<div class="mut">Nenhum vídeo no roteiro.</div>';
+  el.querySelectorAll('[data-vup]').forEach(i=>i.onchange=()=>i.files[0]&&vidEnvia(i.dataset.vup,i.files[0]))}
+async function vidEnvia(id,f){const PED=524288,n=Math.ceil(f.size/PED),m=$('#vp_'+id);$('#shVids').querySelectorAll('input').forEach(i=>i.disabled=true);
+  const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+  try{for(let p=0;p<n;p++){if(m)m.textContent=` · ⬆️ enviando ${Math.round(p/n*100)}% (não feche esta tela)`;await rpc('adm_video_put',{p_pass:PASS(),p_slot:id,p_parte:p,p_total:n,p_nome:f.name,p_b64:b64(await f.slice(p*PED,(p+1)*PED).arrayBuffer())})}
+    alert('✅ Vídeo enviado! Ele vai tocar sozinho no telão. (Se o telão já estiver aberto, recarregue a página dele.)')}catch(e){alert('⚠️ Não enviou: '+e.message+'\nTente de novo.')}
+  vidsPinta()}
 function showPinta(){const E=window.ETAPAS||[];const a=$('#shAgora'),l=$('#shLista');if(!a||!l)return;const i=SHOW.etapa||0;const x=E[i]||{};
   const B=(k,t,pri)=>`<button class="btn ${pri?'':'ghost'}" data-k="${k}" style="min-height:58px;font-size:1.05rem;flex:1;min-width:130px">${t}</button>`;
   let ctl='';
