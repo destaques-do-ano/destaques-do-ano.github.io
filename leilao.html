@@ -214,7 +214,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         <h3>💰 Saldos <button class="btn ghost" id="b-ver" type="button" style="min-height:36px;padding:4px 12px;font-size:.85rem;float:right">👁 Mostrar saldos</button></h3>
         <div class="mut" style="font-size:.9rem;margin-bottom:6px">O saldo de cada unidade são os pontos do ano. Fica escondido aqui até você tocar em "Mostrar saldos". O telão nunca mostra saldo.</div>
         <div class="row" style="margin-top:8px"><button class="btn ghost" id="b-desf" type="button">↩️ Desfazer última venda</button><button class="btn ghost" id="b-zera" type="button">🧹 Recomeçar leilão</button></div>
-        <div style="margin-top:10px;max-height:320px;overflow:auto"><table><thead><tr><th>Unidade</th><th class="n">Começa com</th><th class="n">Gastou</th><th class="n">Saldo</th></tr></thead><tbody id="tab"></tbody></table></div>
+        <div id="pmsg" class="ok" style="min-height:1.2em;margin-top:6px;color:#7ee2b0;font-weight:600"></div><div style="margin-top:4px;max-height:360px;overflow:auto"><table><thead><tr><th>Unidade</th><th class="n">Pontos do ano</th><th class="n">➕ Somar</th><th class="n">Gastou</th><th class="n">Saldo</th></tr></thead><tbody id="tab"></tbody></table></div>
       </div>
     </div>
   </div>
@@ -342,7 +342,8 @@ if(MODO==='cel'){
   const PASS=ss.get('adm');
   if(window.top!==window){$('#nova').hidden=false;const fix=()=>{try{document.documentElement.style.setProperty('--ph',Math.max(420,parent.innerHeight-200)+'px')}catch(e){}};fix();try{parent.addEventListener('resize',fix)}catch(e){}}
   $('#nova').href='leilao.html#telao';$('#nova').textContent='📺 Telão em outra janela';
-  if(SOTEL){document.body.classList.add('sotel');document.querySelector('nav.top').hidden=true;
+  if(SOTEL&&window.top!==window){document.body.classList.add('sotel');document.querySelector('nav.top').hidden=true}
+  else if(SOTEL){document.body.classList.add('sotel');document.querySelector('nav.top').hidden=true;
     const fb=document.createElement('button');fb.id='fsfloat';fb.type='button';fb.textContent='⛶ Clique em qualquer lugar para tela cheia';document.body.appendChild(fb);
     const cheia=()=>{const el=document.documentElement;try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const p=f.call(el);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
     fb.onclick=cheia;document.addEventListener('click',()=>{if(!document.fullscreenElement)cheia()});
@@ -409,7 +410,7 @@ if(MODO==='cel'){
     $('#b-vende').disabled=!it||!!vd||!S.quem;$('#b-soma').disabled=!it||!!vd;$('#b-cont').disabled=!it||!!vd;
     if(!(document.activeElement&&document.activeElement.dataset.min))$('#itens').innerHTML=S.itens.map(i=>{const v=vendaDe(i.id);return `<div class="it ${i.id===S.cur?'cur':''}"><span class="e">${esc(i.e)}</span><div class="n">${esc(i.n)}${i.mis?' <span class="tag mis">❓ mistério</span>':''}<small>${v?'Vendido para '+esc(un(v.k))+' por '+fmt(v.v):`Lance inicial <input type="number" inputmode="numeric" data-min="${i.id}" value="${i.min}" aria-label="Lance inicial de ${esc(i.n)}" style="width:6.5em;min-height:32px;padding:4px 6px;text-align:right">`}</small></div>${v?'<span class="tag ok">vendido</span>':`<button class="btn ghost" data-pal="${i.id}" type="button" style="min-height:36px;padding:6px 10px">${i.id===S.cur?'No palco':'Levar ao palco'}</button>`}${v?'':`<button class="btn ghost" data-mis="${i.id}" type="button" title="Mistério" aria-label="${i.mis?'Tirar do mistério':'Deixar como mistério'}" style="min-height:36px;padding:6px 10px;${i.mis?'border-color:#7c3aed;background:#3a1d5a':''}">❓</button>`}${v?'':`<button class="btn ghost" data-del="${i.id}" type="button" aria-label="Apagar item" style="min-height:36px;padding:6px 10px">🗑️</button>`}</div>`}).join('');
     $('#b-ver').textContent=VERSAL?'🙈 Esconder saldos':'👁 Mostrar saldos';
-    if(!document.activeElement||!document.activeElement.dataset.ini)$('#tab').innerHTML=VERSAL?KIDS.map(k=>`<tr><td>${UICO[k]} ${esc(k)}</td><td class="n"><input type="number" inputmode="numeric" data-ini="${esc(k)}" value="${ini(k)}" aria-label="Saldo inicial ${esc(k)}" style="width:7.5em;min-height:38px;text-align:right"></td><td class="n">${fmt(gasto(k))}</td><td class="n"><b>${fmt(saldo(k))}</b></td></tr>`).join(''):KIDS.map(k=>`<tr><td>${UICO[k]} ${esc(k)}</td><td class="n mut">•••</td><td class="n mut">•••</td><td class="n mut">•••</td></tr>`).join('');
+    if(!document.activeElement||!(document.activeElement.dataset.ini||document.activeElement.dataset.add))$('#tab').innerHTML=VERSAL?KIDS.map(k=>`<tr><td>${UICO[k]} ${esc(k)}</td><td class="n"><input type="number" inputmode="numeric" data-ini="${esc(k)}" value="${ini(k)}" aria-label="Pontos do ano ${esc(k)}" style="width:7.5em;min-height:38px;text-align:right"></td><td class="n"><div style="display:flex;gap:4px;justify-content:flex-end"><input type="number" inputmode="numeric" data-add="${esc(k)}" placeholder="+0" aria-label="Somar pontos ${esc(k)}" style="width:5.5em;min-height:38px;text-align:right"><button class="btn ghost" type="button" data-addb="${esc(k)}" style="min-height:38px;padding:4px 10px">➕</button></div></td><td class="n">${fmt(gasto(k))}</td><td class="n"><b>${fmt(saldo(k))}</b></td></tr>`).join(''):KIDS.map(k=>`<tr><td>${UICO[k]} ${esc(k)}</td><td class="n mut">•••</td><td class="n mut">–</td><td class="n mut">•••</td><td class="n mut">•••</td></tr>`).join('');
     acessoR();previaR();
   }
   function ganhou(){
@@ -474,6 +475,10 @@ if(MODO==='cel'){
     if(d){if(d.dataset.ok!=='1'){d.dataset.ok='1';d.textContent='Apagar?';setTimeout(()=>{d.dataset.ok='';d.textContent='🗑️'},3000);return}
       const id=+d.dataset.del;S.itens=S.itens.filter(i=>i.id!==id);if(S.cur===id){const n=S.itens.find(i=>!vendaDe(i.id));S.cur=n?n.id:null;S.lance=n?n.min:0;S.quem=null;S.hist=[]}salva();tudo()}};
   $('#b-add').onclick=()=>{const n=$('#ni').value.trim();if(!n){$('#ni').focus();return}const min=Math.max(0,parseInt($('#nm').value)||0);const emo=['🎁','⭐','🧭','🏕️','🎖️','🪢'];S.itens.push({id:S.nid++,e:emo[S.itens.length%emo.length],n,min,mis:$('#nmis').checked});$('#nmis').checked=false;$('#ni').value='';$('#nm').value='';if(!item(S.cur)){S.cur=S.itens[S.itens.length-1].id;S.lance=min;S.hist=[]}salva();tudo()};
+  async function somaPts(k,inp){const n=parseInt(inp.value)||0;if(!n){inp.focus();return}const v=Math.max(0,ini(k)+n);
+    try{await rpc('adm_leilao_pontos',{p_pass:PASS,p_unidade:k,p_pontos:v});PTS[k]=v;inp.value='';$('#perr').textContent='';const m=$('#pmsg');if(m){m.textContent='✅ '+k+': '+(n>0?'+':'')+fmt(n)+' pontos (agora '+fmt(v)+')';setTimeout(()=>{if(m)m.textContent=''},5000)}}catch(er){$('#perr').textContent=er.message}inp.blur();painel()}
+  $('#tab').addEventListener('click',e=>{const b=e.target.closest('[data-addb]');if(b)somaPts(b.dataset.addb,$('#tab').querySelector(`[data-add="${b.dataset.addb}"]`))});
+  $('#tab').addEventListener('keydown',e=>{const i=e.target.closest('[data-add]');if(i&&e.key==='Enter'){e.preventDefault();somaPts(i.dataset.add,i)}});
   $('#tab').onchange=async e=>{const k=e.target.dataset.ini;if(!k)return;const v=Math.max(0,parseInt(e.target.value)||0);e.target.blur();
     try{await rpc('adm_leilao_pontos',{p_pass:PASS,p_unidade:k,p_pontos:v});PTS[k]=v;$('#perr').textContent=''}catch(er){$('#perr').textContent=er.message}tudo()};
   $('#itens').onchange=e=>{const id=+e.target.dataset.min;if(!id)return;const it=item(id);if(!it)return;it.min=Math.max(0,parseInt(e.target.value)||0);if(S.cur===id&&!S.hist.length)S.lance=it.min;e.target.blur();salva();tudo()};

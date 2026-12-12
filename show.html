@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telão · Noite de Gala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Jost:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="etapas.js"></script>
+<style>
+:root{--gold:#f7c948;--gold2:#ffe58a;--ink:#fff7e6;--mut:#d9c7a8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:18px/1.4 Jost,system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+#tela{position:fixed;inset:0}
+#tela iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b0709}
+#tela video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+.palco{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse 60% 55% at 50% 38%,#3a250e 0%,#160b06 55%,#070304 100%)}
+.cort{position:absolute;top:0;bottom:0;width:15%;background:url(arte/cortina.jpg) center/cover;z-index:2;box-shadow:inset -30px 0 40px #0008}
+.cort.e{left:0}.cort.d{right:0;transform:scaleX(-1)}
+.bamb{position:absolute;left:0;right:0;top:0;height:clamp(60px,13vh,130px);background:url(arte/bambolim.png) center top/100% 100% no-repeat;z-index:3}
+.plat{position:absolute;left:0;right:0;bottom:0;height:clamp(70px,16vh,170px);background:url(arte/plateia.webp) center bottom/cover no-repeat;z-index:3}
+.luz{position:absolute;left:50%;top:-10%;width:60vw;height:120vh;transform:translateX(-50%);background:radial-gradient(ellipse 40% 60% at 50% 0,#ffe7a633,transparent 70%);z-index:1}
+.cena{position:absolute;inset:clamp(70px,14vh,140px) 16% clamp(80px,17vh,180px);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(6px,1.6vh,16px)}
+.cena .logo{width:clamp(70px,13vmin,140px);filter:drop-shadow(0 8px 24px #000)}
+.cena .em{font-size:clamp(3rem,12vmin,7rem);line-height:1}
+.cena h1{margin:0;font-family:Cinzel,serif;font-weight:900;color:var(--gold);font-size:clamp(2.2rem,9vmin,6rem);text-shadow:0 0 40px #f7c94877;line-height:1.05}
+.cena p{margin:0;color:var(--mut);font-size:clamp(1rem,3vmin,1.8rem);max-width:28em}
+.nomes{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1.2vmin,14px);max-width:1100px}
+.nomes span{border:2px solid var(--gold);border-radius:999px;padding:.25em .9em;font-family:Cinzel,serif;font-weight:700;font-size:clamp(1rem,3.2vmin,2rem);background:#000a;animation:entra .6s both}
+@keyframes entra{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.semvid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:#000;padding:20px}
+.semvid h2{font-family:Cinzel,serif;color:var(--gold);margin:0;font-size:clamp(1.6rem,5vmin,3rem)}
+#barra{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;background:#000d;border:1px solid #f7c94860;border-radius:999px;padding:6px 8px;transition:opacity .4s;max-width:96vw}
+#barra.some{opacity:0;pointer-events:none}
+#barra button{min-height:42px;padding:6px 14px;border-radius:999px;border:1px solid #f7c94870;background:#1a0f06;color:var(--gold2);font:700 .95rem Jost,sans-serif;cursor:pointer;white-space:nowrap}
+#barra .nm{padding:0 8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+#painel{position:fixed;inset:0;z-index:60;background:#000e;display:flex;align-items:center;justify-content:center;padding:20px}
+#painel .box{width:min(720px,100%);max-height:90vh;overflow:auto;background:#140b06;border:1px solid #f7c94870;border-radius:18px;padding:18px 20px}
+#painel h2{font-family:Cinzel,serif;color:var(--gold);margin:0 0 8px}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #f7c94822}
+.slot small{color:var(--mut);display:block}
+.slot label{border:1px solid #f7c94870;border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--gold2);font-weight:700;white-space:nowrap}
+.slot input{display:none}
+.ok{color:#7ee2b0}
+.login{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b0709;padding:20px;text-align:center}
+.login input{max-width:280px;width:100%;min-height:46px;border-radius:12px;border:1px solid #f7c94860;background:#000;color:#fff;padding:8px 12px;font-size:16px}
+.login button,.pri{min-height:46px;padding:10px 24px;border:0;border-radius:12px;font-weight:700;background:linear-gradient(#ffe58a,#e2b53a);color:#2a1a00;font-size:16px;cursor:pointer}
+#aviso{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:80;background:#5a1010;border:1px solid #ff8a8a;border-radius:10px;padding:6px 12px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="tela"></div>
+<div id="barra">
+  <button type="button" id="bAnt" title="Etapa anterior">⏮ Etapa</button>
+  <span class="nm" id="bNome"></span>
+  <button type="button" id="bProx" title="Próxima etapa">Etapa ⏭</button>
+  <button type="button" id="bVid">🎬 Vídeos</button>
+  <button type="button" id="bCheia">⛶ Tela cheia</button>
+</div>
+<div id="painel" hidden><div class="box">
+  <h2>🎬 Vídeos da noite</h2>
+  <p style="margin:0 0 8px;color:var(--mut)">Escolha o arquivo de cada vídeo neste notebook. Eles ficam só aqui, nada é enviado para a internet. Se a página for recarregada, escolha de novo.</p>
+  <div id="slots"></div>
+  <p style="text-align:right;margin:14px 0 0"><button class="pri" type="button" id="pOk">Pronto</button></p>
+</div></div>
+<div id="aviso" hidden></div>
+<div class="login" id="login" hidden><img src="arte/logo.png" alt="" style="width:80px"><b style="font-family:Cinzel,serif;color:#f7c948;font-size:1.4rem">Telão da Noite de Gala</b><p>Senha do administrador</p><input id="lp" type="password" autocomplete="off"><button id="lg" type="button">Entrar</button><p id="le" style="color:#ff8a8a"></p></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG=window.VOTACAO||{},E=window.ETAPAS||[];
+let PASS=null;try{PASS=sessionStorage.getItem('adm')}catch(e){}
+let ETAPA=-1,ULTCMD=null,VIDS={},vidEl=null,ifr=null,mudouLocal=0;
+async function rpc(fn,a){const r=await fetch(CFG.URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.KEY,Authorization:'Bearer '+CFG.KEY},body:JSON.stringify(a)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||'Erro');return j}
+const aviso=t=>{const a=$('#aviso');a.hidden=!t;a.textContent=t||''};
+
+function palco(html){return `<div class="palco"><div class="luz"></div><div class="cort e"></div><div class="cort d"></div><div class="bamb"></div><div class="cena">${html}</div><div class="plat"></div></div>`}
+function mostra(i){
+  i=Math.max(0,Math.min(E.length-1,i));if(i===ETAPA)return;ETAPA=i;const x=E[i];
+  $('#bNome').textContent=`${i+1}/${E.length} · ${x.h} · ${x.t}`;
+  if(vidEl){try{vidEl.pause()}catch(e){}}
+  vidEl=null;ifr=null;const T=$('#tela');
+  if(x.tipo==='slide'){
+    T.innerHTML=palco(`<img class="logo" src="arte/logo.png" alt=""><div class="em">${x.e||''}</div><h1>${esc(x.titulo)}</h1><p>${esc(x.sub||'')}</p>${x.nomes?`<div class="nomes">${x.nomes.map((n,k)=>`<span style="animation-delay:${.25+k*.12}s">🏆 ${esc(n)}</span>`).join('')}</div>`:''}`);
+  }else if(x.tipo==='video'){
+    const v=VIDS[x.id];
+    if(!v){T.innerHTML=`<div class="semvid"><div style="font-size:3rem">🎬</div><h2>${esc(x.t)}</h2><p style="color:var(--mut)">Nenhum arquivo escolhido para este vídeo.<br>No notebook do telão, toque em <b>🎬 Vídeos</b> e escolha o arquivo.</p></div>`;return}
+    T.innerHTML=`<video playsinline preload="auto"></video>`;vidEl=T.querySelector('video');vidEl.src=v.url;
+  }else{
+    T.innerHTML=`<iframe allow="autoplay; fullscreen" title="${esc(x.t)}"></iframe>`;ifr=T.querySelector('iframe');ifr.src=x.src;
+  }
+}
+async function vaiPara(i,avisa){if(i<0||i>=E.length)return;mostra(i);mudouLocal=Date.now();if(avisa)try{await rpc('adm_show_set',{p_pass:PASS,p_etapa:i,p_cmd:null})}catch(e){aviso('⚠️ '+e.message)}}
+function tecla(k){
+  const x=E[ETAPA];if(!x)return;
+  if(x.tipo==='video'){if(!vidEl)return;
+    if(k==='play'){vidEl.play().catch(()=>aviso('⚠️ Clique uma vez no telão para liberar o som e toque de novo.'))}
+    else if(k==='pause')vidEl.pause();
+    else if(k==='restart'){vidEl.currentTime=0;vidEl.play().catch(()=>{})}
+    else if(k===' '||k==='Enter'){vidEl.paused?vidEl.play().catch(()=>{}):vidEl.pause()}
+    return}
+  if(x.tipo==='pagina'&&ifr){try{const d=ifr.contentDocument;d.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))}catch(e){}}
+}
+async function puxa(){
+  try{const r=await rpc('adm_show',{p_pass:PASS});aviso('');
+    if(Date.now()-mudouLocal>2500&&r.etapa!==ETAPA)mostra(r.etapa);
+    const c=r.cmd||{};if(ULTCMD===null){ULTCMD=c.id||0;return}
+    if(c.id&&c.id!==ULTCMD){ULTCMD=c.id;if(c.k)tecla(c.k)}
+  }catch(e){aviso('⚠️ Sem conexão com o servidor. Tentando de novo…')}
+}
+/* teclado no notebook do telão: Shift+→ / Shift+← trocam de etapa; o resto vai para a tela atual */
+addEventListener('keydown',e=>{if(!$('#login').hidden||!$('#painel').hidden)return;
+  if(e.shiftKey&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();vaiPara(ETAPA+(e.key==='ArrowRight'?1:-1),true);return}
+  const x=E[ETAPA];if(!x)return;
+  if(x.tipo==='slide'&&(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')){e.preventDefault();vaiPara(ETAPA+1,true);return}
+  if(x.tipo==='slide'&&(e.key==='ArrowLeft'||e.key==='PageUp')){e.preventDefault();vaiPara(ETAPA-1,true);return}
+  if(x.tipo==='video'){if(e.key===' '||e.key==='Enter'){e.preventDefault();tecla(' ')}if(e.key==='ArrowRight'&&vidEl&&vidEl.ended)vaiPara(ETAPA+1,true);return}
+  if(x.tipo==='pagina'&&ifr&&document.activeElement!==ifr){e.preventDefault();tecla(e.key)}
+});
+$('#bAnt').onclick=()=>vaiPara(ETAPA-1,true);$('#bProx').onclick=()=>vaiPara(ETAPA+1,true);
+$('#bCheia').onclick=()=>{const el=document.documentElement;try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const p=f.call(el);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+let tm;const mostraBarra=()=>{$('#barra').classList.remove('some');clearTimeout(tm);tm=setTimeout(()=>$('#barra').classList.add('some'),3500)};addEventListener('mousemove',mostraBarra);addEventListener('touchstart',mostraBarra,{passive:true});
+/* vídeos locais */
+function slots(){$('#slots').innerHTML=E.filter(x=>x.tipo==='video').map(x=>`<div class="slot"><div><b>${esc(x.h)} · ${esc(x.t)}</b><small>${VIDS[x.id]?`<span class="ok">✅ ${esc(VIDS[x.id].nome)}</span>`:'nenhum arquivo'}</small></div><label>Escolher<input type="file" accept="video/*" data-v="${x.id}"></label></div>`).join('')}
+$('#slots').onchange=e=>{const i=e.target.closest('input[data-v]');if(!i||!i.files[0])return;const f=i.files[0];const id=i.dataset.v;if(VIDS[id])URL.revokeObjectURL(VIDS[id].url);VIDS[id]={url:URL.createObjectURL(f),nome:f.name};slots();if(E[ETAPA]&&E[ETAPA].id===id){const k=ETAPA;ETAPA=-1;mostra(k)}};
+$('#bVid').onclick=()=>{slots();$('#painel').hidden=false};$('#pOk').onclick=()=>{$('#painel').hidden=true};
+addEventListener('beforeunload',e=>{if(Object.keys(VIDS).length){e.preventDefault();e.returnValue=''}});
+/* entrar */
+async function comeca(){const r=await rpc('adm_show',{p_pass:PASS});ULTCMD=(r.cmd&&r.cmd.id)||0;mostra(r.etapa||0);mostraBarra();setInterval(()=>{if(!document.hidden)puxa()},800)}
+const pedir=m=>{$('#login').hidden=false;$('#le').textContent=m||'';$('#lp').focus()};
+$('#lg').onclick=async()=>{const p=$('#lp').value;try{await rpc('adm_show',{p_pass:p});PASS=p;try{sessionStorage.setItem('adm',p)}catch(e){}$('#login').hidden=true;comeca()}catch(e){$('#le').textContent=e.message}};
+$('#lp').onkeydown=e=>{if(e.key==='Enter')$('#lg').click()};
+if(!(CFG.URL&&CFG.KEY))pedir('App sem servidor configurado.');else if(PASS)comeca().catch(e=>{PASS=null;pedir(e.message)});else pedir('');
+}
+</script>
+</body>
+</html>

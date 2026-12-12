@@ -212,6 +212,7 @@ small{color:var(--mut)}
 .stage.cheia .fsx{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:9;gap:10px;opacity:.9;transition:opacity .4s}
 .cheia .fsx .btn{min-height:50px;padding:10px 22px;font-size:1rem;background:#000c}
 .cheia .fsx.some{opacity:0}
+.soPalco #fsx{display:none!important}.soPalco .tabs{display:none!important}
 body.semrolar{overflow:hidden}
 </style>
 </head>
@@ -220,6 +221,7 @@ body.semrolar{overflow:hidden}
 <div id="toast"></div>
 <canvas id="fx"></canvas>
 <script src="config.js" onerror="void 0"></script>
+<script src="etapas.js" onerror="void 0"></script>
 <script>
 /* =============== util =============== */
 const $=s=>document.querySelector(s);
@@ -467,7 +469,7 @@ function renderLogin(){
   const cn=$('#cnovo');if(cn)cn.onclick=()=>{CAD=true;renderLogin()};
   const esq=$('#esq');if(esq)esq.onclick=()=>{const k=(EST.criancas||[]).find(x=>x.id===SEL);$('#esqwa').href='https://wa.me/5542998392197?text='+encodeURIComponent('Oi Jonas! Esqueci o meu PIN do Destaques do Ano.'+(k?' Meu nome é '+k.nome+'.':''));$('#esqbox').classList.toggle('hide')};
 }
-let CADN='',CADU='';
+let CADN='',CADU=location.hash==='#diretoria'?'Diretoria':'';
 const UNIDADES=['Everest','Coala','Panda','Pantera','Gaviões','Raptors','Trovão','Diretoria'];
 async function cadastrar(){
   const nome=$('#cn').value.trim(),p1=$('#cp').value.trim(),p2=$('#cp2').value.trim();
@@ -571,6 +573,7 @@ function renderDone(){
 /* =============== administrador =============== */
 let AD=null,TAB='painel',EDIT=null,PS={i:0,fase:'idle',res:null,votos:true,rank:true,groups:[],k:0};
 async function adminBoot(){
+  {const q=new URLSearchParams(location.search);if(q.has('palco')){TAB='palco';PS.i=Math.max(0,+q.get('palco')||0);PS.cheia=true;document.documentElement.classList.add('soPalco')}}
   const p=ss.get('adm');if(p){try{AD=await rpc('adm_estado',{p_pass:p});return adminRender()}catch(e){ss.del('adm')}}
   app.innerHTML=`${demoBanner()}<div class="hero center"><img class="emb" src="arte/logo.png" alt="" onerror="this.outerHTML='<div class=trophy>🔐</div>'"><h1 class="gala" style="font-size:2rem;margin-top:8px">Administrador</h1></div>
   <div class="card"><label class="f" for="ap" style="margin-top:0">Senha</label><input id="ap" type="password" autocomplete="off"><button class="btn big" id="ag" style="margin-top:14px">Entrar</button>
@@ -584,14 +587,14 @@ async function act(fn,args,msg){try{const r=await rpc(fn,Object.assign({p_pass:P
 const linkVotar=()=>location.origin+location.pathname;
 
 function adminRender(){document.body.classList.add('adm');
-  const tabs=[['painel','📊 Painel'],['criancas','👧 Crianças'],['nomes','🔤 Nomes'],['cats','🏅 Destaques'],['palco','🎤 Palco'],['leilao','🔨 Leilão'],['roteiro','📋 Roteiro'],['conf','✅ Conferir']];
+  const tabs=[['painel','📊 Painel'],['criancas','👧 Crianças'],['nomes','🔤 Nomes'],['cats','🏅 Destaques'],['palco','🎤 Palco'],['show','📺 Telão'],['leilao','🔨 Leilão'],['roteiro','📋 Roteiro'],['conf','✅ Conferir']];
   app.innerHTML=`${demoBanner()}
   <div class="top"><div class="row" style="gap:10px;flex-wrap:nowrap"><img class="emb sm" src="arte/logo.png" alt="" onerror="this.remove()"><h1 class="gala" style="font-size:1.4rem">Administrador</h1></div><button class="btn ghost sm" id="sairadm">Sair</button></div>
   <div class="tabs">${tabs.map(t=>`<button class="tab ${TAB===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
   <div id="tabc"></div>`;
   $('#sairadm').onclick=()=>{ss.del('adm');AD=null;history.replaceState(null,'',location.pathname);location.reload()};
   app.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){TAB=b.dataset.t;EDIT=null;adminRender()}};
-  ({painel:tPainel,criancas:tCriancas,nomes:tNomes,cats:tCats,palco:tPalco,leilao:tLeilao,roteiro:tRoteiro,conf:tConf})[TAB]();if(TAB==='palco'||TAB==='roteiro')extras();if(TAB==='painel')cardSenha();
+  ({painel:tPainel,criancas:tCriancas,nomes:tNomes,cats:tCats,palco:tPalco,leilao:tLeilao,roteiro:tRoteiro,conf:tConf,show:tShow})[TAB]();if(TAB==='palco'||TAB==='roteiro')extras();if(TAB==='painel')cardSenha();
 }
 
 function tPainel(){
@@ -711,6 +714,33 @@ async function cardSenha(){const d=document.createElement('div');d.className='ca
   $('#tabc').prepend(d);
   $('#snok').onclick=async()=>{const a=$('#sn1').value,b=$('#sn2').value,m=$('#snmsg');if(a!==b){m.innerHTML='<span style="color:var(--red)">As duas senhas não são iguais.</span>';return}
     try{await rpc('adm_trocar_senha',{p_pass:PASS(),p_nova:a});ss.set('adm',a);m.innerHTML='<span style="color:var(--green)">✅ Senha trocada! Guarde-a bem.</span>';$('#sn1').value=$('#sn2').value='';setTimeout(()=>{const w=d.querySelector('div[style*="5a1010"]');if(w)w.remove()},300)}catch(e){m.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>'}};
+}
+let SHOW={etapa:0},SHOWT=null;
+async function showSet(etapa,k){try{const r=await rpc('adm_show_set',{p_pass:PASS(),p_etapa:etapa,p_cmd:k?{k}:null});SHOW.etapa=r.etapa;showPinta()}catch(e){toast(e.message,1)}}
+function tShow(){
+  $('#tabc').innerHTML=`<div class="card" style="margin-bottom:14px"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><b>📺 Notebook do telão:</b><a class="btn" href="show.html" target="show" style="text-decoration:none">Abrir o telão</a><small class="mut" style="flex:1;min-width:220px">No notebook ligado ao projetor: abra este link, entre com a senha do admin, toque em <b>🎬 Vídeos</b> e escolha os arquivos, depois em <b>⛶ Tela cheia</b>. Daqui do tablet você passa as telas.</small></div></div>
+  <div class="card" id="shAgora"></div>
+  <div class="card" style="margin-top:14px"><h3>📋 Ordem da noite <small class="mut">(toque para ir direto)</small></h3><div id="shLista" style="display:grid;gap:6px;margin-top:8px"></div></div>`;
+  showPinta();clearInterval(SHOWT);SHOWT=setInterval(async()=>{if(TAB!=='show'||!$('#shAgora')){clearInterval(SHOWT);return}try{const r=await rpc('adm_show',{p_pass:PASS()});if(r.etapa!==SHOW.etapa){SHOW.etapa=r.etapa;showPinta()}}catch(e){}},1500);
+  rpc('adm_show',{p_pass:PASS()}).then(r=>{SHOW.etapa=r.etapa;showPinta()}).catch(()=>{});
+}
+function showPinta(){const E=window.ETAPAS||[];const a=$('#shAgora'),l=$('#shLista');if(!a||!l)return;const i=SHOW.etapa||0;const x=E[i]||{};
+  const B=(k,t,pri)=>`<button class="btn ${pri?'':'ghost'}" data-k="${k}" style="min-height:58px;font-size:1.05rem;flex:1;min-width:130px">${t}</button>`;
+  let ctl='';
+  if(x.tipo==='video')ctl=B('play','▶ Tocar',1)+B('pause','⏸ Pausar')+B('restart','⏮ Do começo');
+  else if(x.ctl==='palco')ctl=B('ArrowLeft','◀ Destaque anterior')+B('Enter','✉️ Abrir envelope / revelar',1)+B('ArrowRight','Próximo destaque ▶');
+  else if(x.ctl==='seq')ctl=B('ArrowLeft','◀ Voltar')+B('ArrowRight','Revelar próximo ▶',1);
+  else if(x.ctl==='cartas')ctl=`<div style="width:100%"><div class="row" style="gap:8px;flex-wrap:wrap">${B('ArrowLeft','◀ Tela anterior')}${B('ArrowRight','Próxima tela ▶',1)}</div><div class="mut" style="margin:10px 0 6px">Revelar o lugar (1ª tela: ${(x.f1||[]).join(', ')} · pódio: 1, 2, 3):</div><div class="row" style="gap:8px;flex-wrap:wrap">${[...(x.f1||[]),3,2,1].map(n=>B(String(n),n+'º',n===1)).join('')}</div></div>`;
+  else if(x.ctl==='leilao')ctl='<div class="mut">Os lances são registrados pelo Dário no 🔨 Leiloeiro. O telão acompanha sozinho.</div>';
+  else ctl='<div class="mut">Tela fixa. Passe para a próxima etapa quando quiser.</div>';
+  a.innerHTML=`<div class="mut" style="letter-spacing:.15em;text-transform:uppercase;font-size:.8rem">No telão agora · ${i+1} de ${E.length}</div>
+   <div style="font-family:Cinzel,serif;font-weight:900;color:var(--gold);font-size:1.7rem;margin:4px 0">${esc(x.h||'')} · ${esc(x.t||'')}</div>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0">${ctl}</div>
+   <div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost" id="shAnt" style="flex:1;min-height:58px" ${i===0?'disabled':''}>⏮ Etapa anterior</button><button class="btn" id="shProx" style="flex:1;min-height:58px" ${i>=E.length-1?'disabled':''}>Próxima etapa ⏭<br><small style="font-weight:600">${esc((E[i+1]||{}).t||'fim')}</small></button></div>`;
+  l.innerHTML=E.map((y,n)=>`<button type="button" data-ir="${n}" style="display:flex;gap:10px;align-items:center;text-align:left;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid ${n===i?'var(--gold)':'#f7c94830'};background:${n===i?'linear-gradient(90deg,#4a3208,#1a0f04)':'transparent'};color:inherit;font:inherit;cursor:pointer"><b style="color:var(--gold);min-width:3.2em">${esc(y.h)}</b><span style="flex:1">${y.tipo==='video'?'🎬 ':y.tipo==='slide'?'🖼️ ':'✨ '}${esc(y.t)}</span>${n===i?'<b>◀ agora</b>':''}</button>`).join('');
+  a.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>showSet(null,b.dataset.k));
+  $('#shAnt').onclick=()=>showSet(Math.max(0,i-1),null);$('#shProx').onclick=()=>showSet(Math.min(E.length-1,i+1),null);
+  l.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>showSet(+b.dataset.ir,null));
 }
 function extras(){const d=document.createElement('div');d.className='card';d.style.marginBottom='14px';
   d.innerHTML=`<div class="row" style="gap:8px;align-items:center;justify-content:center;flex-wrap:wrap"><b style="margin-right:6px">🎤 Revelações no telão:</b>

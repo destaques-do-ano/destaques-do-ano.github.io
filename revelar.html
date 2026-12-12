@@ -83,6 +83,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const CFG=window.VOTACAO||{};
 const QUAL=(location.hash||'#bb').slice(1);
 addEventListener('hashchange',()=>location.reload());
+if(window.top!==window)document.addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('cheia');if(c)c.hidden=true});
 const INFO={bb:{t:'📖 Bom de Bíblia',s:'Os 5 vencedores',ab:'Quem sabe mais a Bíblia?'},cb:{t:'📜 Classe Bíblica',s:'Um destaque por idade',ab:'Destaques da Classe Bíblica'},un:{t:'🏆 Melhor Unidade',s:'Pontos do ano',ab:'Qual unidade fez mais pontos?'}}[QUAL]||{t:'Revelação',s:'',ab:''};
 document.title=INFO.t.replace(/^\S+\s/,'')+' · Noite de Gala';
 let L=[],I=-1,ocupado=false;
