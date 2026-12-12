@@ -14,6 +14,7 @@ window.ETAPAS=[
  {id:'bb',h:'20:20',t:'Bom de Bíblia',tipo:'pagina',src:'revelar.html#bb',ctl:'cartas',f1:[5,4]},
  {id:'v_un5',h:'20:35',t:'Vídeo de unidade 5',tipo:'video'},
  {id:'un',h:'20:40',t:'Melhor Unidade',tipo:'pagina',src:'revelar.html#un',ctl:'cartas',f1:[7,6,5,4]},
+ {id:'leilao_abre',h:'20:50',t:'Hora do Leilão (abertura)',tipo:'slide',e:'🔨',titulo:'Hora do Leilão!',sub:'Leilão dos Macakitos · preparem seus pontos!'},
  {id:'leilao',h:'20:50',t:'Leilão dos Macakitos',tipo:'pagina',src:'leilao.html#telao',ctl:'leilao'},
  {id:'diretoria',h:'21:40',t:'Homenagem à Diretoria',tipo:'slide',e:'🏅',titulo:'Obrigado, Diretoria!',sub:'Sem vocês, nada disso aconteceria',nomes:['Jonas','Eduarda','Vinicius','Dário','Camargo','Renato','Julio','Michele','Janinne','Henrique']},
  {id:'fim',h:'21:50',t:'Encerramento',tipo:'slide',e:'🙏',titulo:'Obrigado, crianças!',sub:'Sem vocês, nós não teríamos motivo para estar aqui. Boa noite!'}
