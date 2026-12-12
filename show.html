@@ -90,13 +90,14 @@ function mostra(i){
   }else if(x.tipo==='video'){
     const v=VIDS[x.id]||(SRVV[x.id]?{url:SRVV[x.id],nome:'do servidor'}:null);
     if(!v){T.innerHTML=`<div class="semvid"><div style="font-size:3rem">🎬</div><h2>${esc(x.t)}</h2><p style="color:var(--mut)">Vídeo ainda carregando ou não enviado.<br>Toque em <b>🎬 Vídeos</b> → <b>⬆️ Enviar pro app</b>.</p></div>`;return}
-    T.innerHTML=`<video playsinline preload="auto"></video>`;vidEl=T.querySelector('video');vidEl.src=v.url;toca();vidEl.onplaying=()=>{if(!vidEl.muted)aviso('')};
+    T.innerHTML=`<video playsinline preload="auto"></video>`;vidEl=T.querySelector('video');vidEl.src=v.url;toca();vidEl.onplaying=()=>{if(!vidEl.muted)aviso('');musVol()};vidEl.onpause=vidEl.onended=()=>setTimeout(musVol,50);
   }else{
     T.innerHTML=`<iframe allow="autoplay; fullscreen" title="${esc(x.t)}"></iframe>`;ifr=T.querySelector('iframe');ifr.src=x.src;
   }
 }
 async function vaiPara(i,avisa){if(i<0||i>=E.length)return;mostra(i);mudouLocal=Date.now();if(avisa)try{await rpc('adm_show_set',{p_pass:PASS,p_etapa:i,p_cmd:null})}catch(e){aviso('⚠️ '+e.message)}}
 function tecla(k){
+  if(typeof k==='string'&&k.startsWith('som|')){somCmd(k.slice(4));return}
   const x=E[ETAPA];if(!x)return;
   if(x.tipo==='video'){if(!vidEl)return;
     if(k==='play'){toca()}
@@ -135,11 +136,26 @@ const PED=524288;
 const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 async function envia(id,f){const n=Math.ceil(f.size/PED);try{for(let p=0;p<n;p++){aviso(`⬆️ Enviando ${f.name}: ${Math.round(p/n*100)}%`);await rpc('adm_video_put',{p_pass:PASS,p_slot:id,p_parte:p,p_total:n,p_nome:f.name,p_b64:b64(await f.slice(p*PED,(p+1)*PED).arrayBuffer())})}
   aviso('');if(SRVV[id])URL.revokeObjectURL(SRVV[id]);SRVV[id]=URL.createObjectURL(f);slots();alert('✅ Vídeo enviado! Agora ele toca sozinho no telão.')}catch(e){aviso('⚠️ Não enviou: '+e.message)}}
-async function baixaVideos(){let L={};try{L=await rpc('adm_video_lista',{p_pass:PASS})}catch(e){return}
-  for(const id in L){const v=L[id];if(v.partes<v.total)continue;try{const ps=[];for(let p=0;p<v.total;p++){aviso(`⏬ Carregando vídeos (${v.nome}) ${Math.round(p/v.total*100)}%`);const t=await rpc('adm_video_get',{p_pass:PASS,p_slot:id,p_parte:p});ps.push(Uint8Array.from(atob(t),c=>c.charCodeAt(0)))}
-    SRVV[id]=URL.createObjectURL(new Blob(ps,{type:'video/mp4'}));if(E[ETAPA]&&E[ETAPA].id===id&&!VIDS[id]){const k=ETAPA;ETAPA=-1;mostra(k)}}catch(e){}}
-  aviso('');try{slots()}catch(e){}}
-async function comeca(){if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive)){const d=document.createElement('div');d.id='ativa';d.style.cssText='position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:#000c;cursor:pointer';d.innerHTML='<div style="text-align:center;font:700 1.6rem Jost,sans-serif;color:#f7c948;border:2px solid #f7c948;border-radius:20px;padding:28px 40px;background:#1a0f06">🔊 Clique aqui para começar<br><small style="font-size:1rem;color:#ccc;font-weight:500">(libera o som dos vídeos)</small></div>';document.body.appendChild(d)}baixaVideos();const r=await rpc('adm_show',{p_pass:PASS});ULTCMD=(r.cmd&&r.cmd.id)||0;mostra(r.etapa||0);mostraBarra();setInterval(()=>{if(!document.hidden)puxa()},800)}
+let BAIX=false;const SIG={};
+async function baixaVideos(){if(BAIX)return;BAIX=true;let L={};try{L=await rpc('adm_video_lista',{p_pass:PASS})}catch(e){BAIX=false;return}
+  for(const id in SRVV)if(!L[id]&&/^(mus|efx):/.test(id)){URL.revokeObjectURL(SRVV[id]);delete SRVV[id];delete SIG[id]}
+  for(const id in L){const v=L[id];if(v.partes<v.total)continue;const sg=v.nome+'|'+v.total+'|'+v.bytes;if(SIG[id]===sg)continue;
+    try{const ps=[];for(let p=0;p<v.total;p++){aviso(`⏬ Carregando ${/^(mus|efx):/.test(id)?'sons':'vídeos'} (${v.nome}) ${Math.round(p/v.total*100)}%`);const t=await rpc('adm_video_get',{p_pass:PASS,p_slot:id,p_parte:p});ps.push(Uint8Array.from(atob(t),c=>c.charCodeAt(0)))}
+    const au=/^(mus|efx):/.test(id);if(SRVV[id])URL.revokeObjectURL(SRVV[id]);
+    SRVV[id]=URL.createObjectURL(new Blob(ps,{type:au?'audio/mpeg':'video/mp4'}));SIG[id]=sg;if(!au&&E[ETAPA]&&E[ETAPA].id===id&&!VIDS[id]){const k=ETAPA;ETAPA=-1;mostra(k)}}catch(e){}}
+  aviso('');BAIX=false;try{slots()}catch(e){}}
+/* ---- trilhas (uma por vez) e efeitos (por cima) ---- */
+let MUSA=null,MUSV=1,FADE=null;
+const somUrl=id=>id==='mus:app'?'arte/musica.mp3':SRVV[id];
+function musVol(){if(MUSA)MUSA.volume=Math.max(0,Math.min(1,MUSV*(vidEl&&!vidEl.paused?.15:1)))}
+function musPara(ms){const a=MUSA;MUSA=null;if(!a)return;clearInterval(FADE);const v0=a.volume,t0=Date.now();FADE=setInterval(()=>{const f=1-(Date.now()-t0)/(ms||1500);if(f<=0){a.pause();clearInterval(FADE)}else a.volume=v0*f},60)}
+function somCmd(k){const [tp,id,op]=k.split('|');
+  if(tp==='parar'){musPara(1500);return}
+  if(tp==='vol'){MUSV=+id;musVol();return}
+  const u=somUrl(id);if(!u){aviso('⚠️ Esse som ainda está carregando. Tente de novo em alguns segundos.');setTimeout(()=>aviso(''),4000);return}
+  if(tp==='mus'){if(MUSA){const a=MUSA;MUSA=null;clearInterval(FADE);a.pause()}const a=new Audio(u);a.loop=op==='loop';MUSA=a;musVol();a.play().catch(()=>aviso('🔇 Clique uma vez no telão para liberar o som'));a.onended=()=>{if(MUSA===a)MUSA=null};return}
+  if(tp==='efx'){const a=new Audio(u);a.volume=1;a.play().catch(()=>aviso('🔇 Clique uma vez no telão para liberar o som'))}}
+async function comeca(){setInterval(()=>{if(!document.hidden)baixaVideos()},45000);if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive)){const d=document.createElement('div');d.id='ativa';d.style.cssText='position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:#000c;cursor:pointer';d.innerHTML='<div style="text-align:center;font:700 1.6rem Jost,sans-serif;color:#f7c948;border:2px solid #f7c948;border-radius:20px;padding:28px 40px;background:#1a0f06">🔊 Clique aqui para começar<br><small style="font-size:1rem;color:#ccc;font-weight:500">(libera o som dos vídeos)</small></div>';document.body.appendChild(d)}baixaVideos();const r=await rpc('adm_show',{p_pass:PASS});ULTCMD=(r.cmd&&r.cmd.id)||0;mostra(r.etapa||0);mostraBarra();setInterval(()=>{if(!document.hidden)puxa()},800)}
 const pedir=m=>{$('#login').hidden=false;$('#le').textContent=m||'';$('#lp').focus()};
 $('#lg').onclick=async()=>{const p=$('#lp').value;try{await rpc('adm_show',{p_pass:p});PASS=p;try{sessionStorage.setItem('adm',p)}catch(e){}$('#login').hidden=true;comeca()}catch(e){$('#le').textContent=e.message}};
 $('#lp').onkeydown=e=>{if(e.key==='Enter')$('#lg').click()};
